@@ -1,0 +1,393 @@
+{
+ "note": "Made with pump.fun's official SDK 4.3.2 and published IDL. Addresses are random, not real coins.",
+ "splits": [
+  {
+   "data": "2EoJADiMXUv+AgHQcpMaZv+t2a9q8OFDGzpbKCTlJR6OjegNeUm9zjt5byjjxNsD0xkO1BvKC9m+W36xdJ3hx/308dsun7bgzmNAAAEAAADS/NEUsxRVSLqmvN/jroZpGyVmj6wwcl28BBbufycJnBAnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "F2h8dQHHGxoGa8VoihXHcGMoeceFE1aYw3NKS7haQtjQ",
+    "locked": false,
+    "payees": [
+     {
+      "address": "FCcD7ou8U3gm3Jx5rWtaZiG3TLpcgvoXuKhNoELSchSj",
+      "bps": 10000
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgFBcPNrghrdn4839lsau6GFXUxd8dHUXC5sRPHi4vhqhd9z/ouUeU1+XHBdhgA8kQqp9gukSECXHqHiBcOjM3g7AQIAAAA6OK2nwyYyFoviegAZvAlnbRnFVrJfB07XEQbuK5zHz6wmrs7uovMlXAbM1B6cUjGnwBR5m85zwrFoDSnibtRhox9kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "5QTPtfFtyMY4vDuu8aRRbK2iNs3EUghQxqD5j5cDh1xp",
+    "locked": true,
+    "payees": [
+     {
+      "address": "4vGmqeeGJEVXh8q4PCKSX3oK5YhDzUYHzhSsK48QYB9p",
+      "bps": 9900
+     },
+     {
+      "address": "CmNxB5zQ2oSvUJbNknV21DLNYmY7wNFWX77mDbdoZbin",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgEpHtkk5K3Q9H6dk2/86P7kfsv1Rtgg4RQ0c45K6TshSB6Up1AGJeXcKKw+oBqhLx3wMp529PUOoYRkY5+YQACTAAMAAACovmSWVSn5HOJENftn9kq/k+1iTNdrqlbKBYw2LC0G2UgmgR1j7pCibiNzYT7RLDg+bbMW0+nDHRvRjbSAq30dNV9kAA0qaFsVKF9Bvze2lB3lmTkFnPXdAlC66yp7SUc5F1EnZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "3mWzt33tqeADUnXqHtWoSwzFpEh3fdvDpZxmVGVWy9iF",
+    "locked": false,
+    "payees": [
+     {
+      "address": "CMhsuYB9ovVzMBeoKEXNTAE6iQyUwx12aV2jJ2rmzMTW",
+      "bps": 9800
+     },
+     {
+      "address": "9h1azHPtmiyMAWAUzcLdmqjK5YQd32Nnb7Jj5LH7CESA",
+      "bps": 100
+     },
+     {
+      "address": "tPoj3ikt4cgushkDWaxQ2X9VucUfeEbz4wtWVYmssMg",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgFiMm6JKNbYXCM7TbSwKSWAA/IEW7538FI1mYo3sWzN758FLxsHv0NBiXBELPjQdXXs8RrmOzc8WuWWzijRfyr2AQQAAACVGRCn9gptIDwnYkd4Fuma7mGuNK2R4zn0KaXOfDyRYeQlHO5ASKOJ+J/CUoSZLBxp7lQHmE9tVHfj6wRrISUcUB9kAJtmKqhKK6KtH2IAbnPbdCVkj/i/aYuCK8519M/gPGHlZAA4O6cM7U+EhPj3xwYCs7TPQnZrVFXiwxe/LZ1DqNi9Y2QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "7cKZH5P7ZMHH7DKBvikJt7s1ToD4EDD32xXfZYwVsgwg",
+    "locked": true,
+    "payees": [
+     {
+      "address": "B31v3qHVkeg1AQxZWy8SrGnZ7M7G51cJYD5SdDE1hyKE",
+      "bps": 9700
+     },
+     {
+      "address": "2ww8Jx4PkJaM4UrdA8rzfVausDwqKZmQFYpogsTuAj6n",
+      "bps": 100
+     },
+     {
+      "address": "BTcYtfA1vuB8NS9c2PbTQK53iEFLKbf2HJjUPN7c9PZW",
+      "bps": 100
+     },
+     {
+      "address": "4nWb7KJYAvvQ1C3q6hji8XNYP49DPNDignZmEjVmRXvi",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgDd/yxrYCqe8MtWPvUt/RTWlKLmvTSuCvdbamgWajJ3vyJkW7GRrT2ZUSvxrgqQ7yqde0OY27RLfmDYpGtslELfAAUAAABsV65fwm91yWRWiT7zgLRbM2y9YwePu3vtsQlwOAs1q4All3d82MwDeU5K8IePr0193NENj7ywauRcxMB3k4/50LdkAOEwgBplwLJ6vvv4KljlkQnfsuB0DgJ4N+sGENchVhLIZADX9CoSkRQWY+f2kbm+rsDtbt9Xek4KwDBCz8+DICQ2WGQA9QcjweoXy6U2CrX1Z/ZjlfjaH9mLxsFsp0skUCRP2stkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": false,
+    "mint": "Fwan83BDMfEA3N98VGxXZpLaEcAsri5ATSpYgACBRcyc",
+    "locked": false,
+    "payees": [
+     {
+      "address": "8HvaU4h3q8Wi53rNMaBHitkaSmZ8yQX8UFbULh9Cy9WA",
+      "bps": 9600
+     },
+     {
+      "address": "BCGEoDBfZ6xMV6TkJDLjyPVeJq3UZLnb3cFwab97hC7p",
+      "bps": 100
+     },
+     {
+      "address": "GA3dJro9PJU4qNheLUwJka259jSVuS4y1wWPFte62PLB",
+      "bps": 100
+     },
+     {
+      "address": "FXzbXGR7G46zvzvBChk45W6uG9S1LUQxhMWjufQJrTK5",
+      "bps": 100
+     },
+     {
+      "address": "HVVCcsZn9KTbR1kYADBgXN1oLiwVWGDouPpQ2DnwwfmC",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgFXfSUrAKeA7GU3MhEmKZ93VHvzureUqQW5IfKBsPFukkzkaNjlQUJqRsba9Hi+tjBR4vfWQ1pNfr63E2uo6S9pAQYAAACc6YMqeCB2pOxuG++04+Q1kdsxEYyH8BY/1Q2FI4cBwhwlpSAtujupfNB0m/Y3r8Zrg7cKGw3ZHbPn+z4GtHbBfGRkAAh2N51BkJHv0p2spfP/pqNdVZaP6jsfZybU+FxdZyVGZAAbcrIrxwuP3mPWiGCyR7uAHszdYH2tmu5sNZ4klz+LSGQALApjK04Xf+Av12W058V0Yw8MRujkc1VU9fCmk+o62DtkAC6JtMXgTgAeXfHosh3jp+FemAMSDNHrS4pE6RxfdzHvZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "6tX9dNcxpTt54Ecx58VJTDnL2qZnvgsAvyDGtQZNQmUV",
+    "locked": true,
+    "payees": [
+     {
+      "address": "BZX7yvxq8PrwKmnvCfdA6WBRioXi7VeTkiwNApbqoGTK",
+      "bps": 9500
+     },
+     {
+      "address": "C7ajHatXcCTJK4aRfKnHgctKVMcEzP1G13F2KanZ7NvX",
+      "bps": 100
+     },
+     {
+      "address": "a2pBepr5iHEG1vFiCHgKNpeRB6kfkWJKbhox6qpJwdo",
+      "bps": 100
+     },
+     {
+      "address": "2r9SqpQ6K9SnmooMHJwaGrx21tnH84KKvhntDcQ4qr7y",
+      "bps": 100
+     },
+     {
+      "address": "3xv8GgoKgL5nVwFLHppA5cbvnMjTWWP8kaVt5UctLroc",
+      "bps": 100
+     },
+     {
+      "address": "48fYSf1DFvjJdujLWw3pFGHFqDodb3AzamA85c8TnXTC",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgEChTZZaoNgOLFbufB0e16390Yo87qBrMDzMAa7C8Mhbsr3Nih5kp19hcBG2JsjlfKk/Oo9i0B53hArCmm3KQE1AAcAAAAxhbfhKcaZ8Tv30E9h/W3qkUIAw6JVSTPVq11PdxKJOLgkDKIfGCuMAi2XenM7YHgLeOxwVFtZMZDhO3EEjlZee/1kAD6QfxRmntxbEIfXWBiiI/ev6VyTAAE1mE+s20bUqP06ZABMll/d6To1sC/a0nJuY01KGpXyd5APLpfZqpC7zVYWrGQA4OTsY2VI2T+5miSa+9/TiA43l5oYmgfxqLvxWg07meJkAFywvmbQ5j/KHHsnV7uu7lqRY3nTSOQ721BPqaUlLz1UZACqzjmUSTPq9kbte0XqID6riVy4AmW6YHLOlqw0LbGjCGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "AqdV4RNyhVwqaoUAJCyonWTfXTDuiGLo7vGjC22skYV",
+    "locked": false,
+    "payees": [
+     {
+      "address": "4LKEph2SMpxDc12XV3fzeSWaFUNPo7g7g5NK8pfsZCRV",
+      "bps": 9400
+     },
+     {
+      "address": "rKGrmqT25iVHKidVzv1WKjkNBbRkBqDu2n2VqWcXgRJ",
+      "bps": 100
+     },
+     {
+      "address": "5DE56YhiYAMthYr984Ea4UDDyN3mQ8kknCDKTGnjG1VB",
+      "bps": 100
+     },
+     {
+      "address": "69xyfZwQw3sEFJ2eSwMsWrc6ysNutx1DXfpSERJuqhPq",
+      "bps": 100
+     },
+     {
+      "address": "G8tnYmk1QQqZnHseiRUJNU4NKjAoSe8izt1zSoKNjKdK",
+      "bps": 100
+     },
+     {
+      "address": "7EppdkGWYxU32zoaeXB2344V4e6vrP7YCYmTAx3ow45q",
+      "bps": 100
+     },
+     {
+      "address": "CVkhJvYqU5ynvsv6xcYosx51XfvGSbWXA7VfSoTFiDbV",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgHr8gHegFlRavFsNHk0Y/gk5FiiJP7G365sMyxw4OVw0cYAoRo8m2JuebCnsAteZqd3ZYNlrhYQQEkZOTLo+MdNAQgAAACrtVaMu6KhtNYmIKf/OIkB3ynveW+p9sogqw5dCAVMHVQkdIcIf24bb93EEIoYAdh2g1aukyEuFyLIvr5KEBoAqupkAP2nsmrXw0lfhr6ABwHcs7FCixoT5Mo+oIrr0c7mz4OcZADsTRTNOyyUp0EhBPqMthu8PD3LAzTCj5ykbD1j/o/kR2QAW/ghB/Z/x6HRFjDAyzkVqXyPAGjenBPtedFsDQf89gZkAFxm3YpfrF3ZbRIqlipQ2QZWqBcVCsuYfRveUqsHlMbjZAAHGOpEHdwNvao5v4fgDroAh23clDsTy4B4rgKqYal8QWQAPmXpiQ13Gg8+0+ZzqVCe6eUeBN8XhHT03GjTT/CE+5dkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "Gt2qofZVYCZjMJvCiENzuozxvDDjgEUNHvtxJron1VMA",
+    "locked": true,
+    "payees": [
+     {
+      "address": "CZH6NdvyCZVXcQGNJ34mXQQK3k8RgFJGxEdSx7NiSdGG",
+      "bps": 9300
+     },
+     {
+      "address": "8qsiavnrHV6SQrrTRZjug6BiUXDpobFk5uR2DyHu1Hny",
+      "bps": 100
+     },
+     {
+      "address": "J5ATexf1DnaRMRpeDL7JdEoDU7huV56vxG8F3p7Yh2Ww",
+      "bps": 100
+     },
+     {
+      "address": "GuRPVJwe5f4kyrsBFdWDNWzVDKzsGsFe9ofQHg2sTYs8",
+      "bps": 100
+     },
+     {
+      "address": "7C1YjLCN857uz5Zu7jUSAgkGbhKPPHTw1dKXNgkbm1XT",
+      "bps": 100
+     },
+     {
+      "address": "7DhV1NVXWXfvRWr3NJEAYXdGArhNzTTvhTqdANboAZ5t",
+      "bps": 100
+     },
+     {
+      "address": "UhtZMGpdDSLpQuT1fFKJcwxxLV2dESCPPvjj81GxGuN",
+      "bps": 100
+     },
+     {
+      "address": "5CaQimrz7rzcmTtBBL1S7Q36iQHR2K2UjXor7oUCMDb4",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgExXK6BYt4Q8lgbtdCBTIhgUDY1MFmK4fXyb9J8Iu7yteD2M+TQvX0xVxbFnGUgndb1XP1VefcyqMUAHxG9Or+9AAkAAADobzV0oScchUetiP3C/FcF0vEzUoHsQLDbTvVZ3Ib8EPAjI/l4SMUBLt6ItK3RIgqpOFUtLmqJxL5XVtFxocEvhvFkAMi9sHp7v2Tc6Tei2gu4gJ7fiScp6fN0iB1jI5ufl6CpZAB1npbV5gFpKEGMQeweVzt+UwxoXIsnmUKbHK9ugYrnbWQAHZAc5LBv/hO74K8mfvvwnDj8RUGb4gymRXMto3Aj7tJkACJqYEevxt2RMNrw83e8lCA9ZAcmiDvWDokLMa7F4tspZABkb5LRbF7DIJYwxapqZVwLXvM3zRBJvoIOEmINAPwv1mQAaL2ZSqdc/wfqsB79yUuh+BXUlfmOdNynpsjQ1I0tEbFkAOwTDnG0NFnEYbMRAfBI1ZJpso5TXcjWRq2XmwivPg6dZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "want": {
+    "active": true,
+    "mint": "4Kgwq4dYG4DFEcBncqYBVAMBAzD8GKJQp1kpMgEGkpxU",
+    "locked": false,
+    "payees": [
+     {
+      "address": "GeKwVXz4NszZkZrH7bEUHbxj7WNCZBxZWYGiPywJDR5R",
+      "bps": 9200
+     },
+     {
+      "address": "3RRuJm1qLN6V8tiKPRkorftQAShkHCgkRBvqJEp6svrc",
+      "bps": 100
+     },
+     {
+      "address": "EWcJWECBrkMicT635V9HNK9WbUUbmkVozWCPqV3HJeoa",
+      "bps": 100
+     },
+     {
+      "address": "8v8xYoweAzy7pqBmuvq8QFHEDKMrGNiMihX77z9hVXvL",
+      "bps": 100
+     },
+     {
+      "address": "2zQH67kr6NjTFtfTuhJpp3eJQX5UNkmytFHTCq3evMS1",
+      "bps": 100
+     },
+     {
+      "address": "3KLwbU8XSUn8SkRZusUtSSzLqKxC7ra6DaxHbrXyq8Ac",
+      "bps": 100
+     },
+     {
+      "address": "7m4SsBdr8aotuQhaqB7GEzyqTzWSZTvbih1xoLDVuN8m",
+      "bps": 100
+     },
+     {
+      "address": "83s5oDLb6yJfeaFHk1Nz5d51EkNYCXQoHujazqSZgNsr",
+      "bps": 100
+     },
+     {
+      "address": "GtY55PByoeN3vrsA8bF6GsnF8M8rhpNwh1nBMwPjd5xQ",
+      "bps": 100
+     }
+    ]
+   }
+  },
+  {
+   "data": "2EoJADiMXUv+AgGCbJZubas66A/Ue0e3SpZp5FXbDVBkVEVAVSQLSkOnVMGMER3uqMstYgAIJjhPnn5d4HoZ7ghWph6J1bl7OJVdAQoAAABNTYodOxBWa3l8jNt8FOh9GIL73WxglUHMsY/YWn0XeIwj52c457/xRhuNatZ/OVYR5+fFrHbT6uuPxHxMvwdXJc9kADqtg+hQYPiTVqQRudHL2lfqDxynisIcdwt2uXCT8hQdZABgtbR9i7Ye4zEacB4FsDo8HCnMur7+wGh5oO0Fo+2tSmQAWIVswM6uY2AlnViTfP0EyL9CITkGSPAWaelo4pQzCvZkAFEuQHgt3fDOw8F1T4ZHxcIf1D8nOkcjeEE6QYRGzX5eZAAqczAUISehYV8/ZxxSzF2bAcULe0BXomfQ+KOFtjRFdGQAYecxSJM1nPI4VaashDG5kmGmzBbynI1PHZIaRohpp2lkAC07Cl2D6uIxqpKRkCrQnVZdw/86Wp5397zMMAn8JIf+ZAADQpQZjcwM3xrk6mXqppi/1scfbhw0B4FCzclXF8TuCmQA",
+   "want": {
+    "active": true,
+    "mint": "9n836cqkRyNJSppqdUch3qvRTPbgULyofAbaqkcwgWmq",
+    "locked": true,
+    "payees": [
+     {
+      "address": "6CkyCvdd5hnLMFstpxJUYKsukPKLxB4fKsgN8K225Mdq",
+      "bps": 9100
+     },
+     {
+      "address": "GaJUB2CjZPkx4AJw4Ad1zxwjMK5LAqqJUmvncd8wkzHt",
+      "bps": 100
+     },
+     {
+      "address": "4x473hD1CinDtbDgzj4HXPiHRTEAwpJ5jjbhK6CM6Pyn",
+      "bps": 100
+     },
+     {
+      "address": "7WWqiEgNJkgLgn5SjFefpnovGgk6QjgKrQHzAHT9wmwo",
+      "bps": 100
+     },
+     {
+      "address": "6xYsyv1tN8Jc2GvwaKTp1TmSWXWCm6y5gpWZUUgM4bDX",
+      "bps": 100
+     },
+     {
+      "address": "6TtvsjeT8qpAWPyNBtUgCjoACPHt1qhRiSufyBoZYrVB",
+      "bps": 100
+     },
+     {
+      "address": "3rhzmVvnrwihVKRzGjdpMHcwSfXmEVMNsSAdAm6TK9B1",
+      "bps": 100
+     },
+     {
+      "address": "7bB1qpqk3SFKm2gJVmzXDVr2UfUz1Ze1ZkMyUmV2VbYk",
+      "bps": 100
+     },
+     {
+      "address": "43ZZbvuDuyPX7kNYqoNa8fCHDJXNEH8DpbPdZt2E4bxR",
+      "bps": 100
+     },
+     {
+      "address": "Dj77oLxKTVfYRUkv6YtyX9HqggwoWbqnGkfahtnSJjB",
+      "bps": 100
+     }
+    ]
+   }
+  }
+ ],
+ "feeAccounts": [
+  {
+   "data": "i2A1ESqpzpYBAQYAAAA1ODMyMzECNRzc3wIAAACABUNpAAAAAKAlJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "want": {
+    "userId": "583231",
+    "platform": 2,
+    "claimed": 12.345678901,
+    "lastClaimed": 1766000000,
+    "claimedUsdc": 2.5
+   }
+  },
+  {
+   "data": "i2A1ESqpzpYBAQEAAAAxAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "want": {
+    "userId": "1",
+    "platform": 2,
+    "claimed": 0,
+    "lastClaimed": null,
+    "claimedUsdc": 0
+   }
+  },
+  {
+   "data": "i2A1ESqpzpYBARQAAAAxODQ0Njc0NDA3MzcwOTU1MTYxNQIFAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "want": {
+    "userId": "18446744073709551615",
+    "platform": 2,
+    "claimed": 5e-9,
+    "lastClaimed": 1,
+    "claimedUsdc": 0
+   }
+  }
+ ],
+ "githubFeeAddresses": [
+  {
+   "id": "1",
+   "address": "6nPD3fFavArGA4HVMncJvFRprfXqhnJLDvPR4bPAjSpU"
+  },
+  {
+   "id": "583231",
+   "address": "7PKGVFkWqsjpXXNnUQP9FXU6h76v3pzKRBdosuAjC7tC"
+  },
+  {
+   "id": "9919",
+   "address": "DQpirFHTu1QMux7J2W63z5LygX1dR5hAwy8oyfjcnkCJ"
+  },
+  {
+   "id": "299999999",
+   "address": "6tuvJFmaKcbBcSgh2f4SRL2HVnUem2Jo22pWMbJ6ciL7"
+  }
+ ],
+ "splitAddresses": [
+  {
+   "mint": "Ao2wgwGmHMtc3393e13sP6nTPgq4x8BKFEJZZUf1jDoT",
+   "address": "FVZMHDRWC3GtTHnEK1RxH1WoXsFWabwzPekVDq4udUqy"
+  },
+  {
+   "mint": "7ZE1Q5hV4D64xvUp1oj37B7mYEDN9HvoU66tFtjknXCW",
+   "address": "2wpQnWdCAWrb1cvjfBjC6RoSrcyZ2KBiNmUE2zebnsVW"
+  },
+  {
+   "mint": "7Q6ioowJxo7PUpM5oQbVdYPdGgssFs94ei3B2wKxKZ89",
+   "address": "HXhrcQq3xubGvzicw4UyxyeNAjis2yu44v8swdKU57K1"
+  },
+  {
+   "mint": "7oAM9XqsMXpVwTSW7tQ36mbJz7SRJ3BEyJ3bfpcMLKY1",
+   "address": "CornsdSneyGHz3xkZk5R8iNhWchKGMR5XJ43FvLedyxG"
+  }
+ ]
+}

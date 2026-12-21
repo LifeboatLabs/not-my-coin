@@ -1,0 +1,85 @@
+"""python3 tests/e2e.py (needs Playwright and Chrome; set CHROME to use another browser). GitHub and Solana are pretend."""
+import http.server, json, os, re, subprocess, sys, threading, functools
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHOTS = os.environ.get("SHOTS")
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{srv.server_port}/"
+fx = json.load(open(os.path.join(ROOT, "tests/fixtures.json")))
+node = lambda js: subprocess.check_output(["node", "-e", f"const c=require('{ROOT}/core.js');{js}"], text=True).strip()
+ME = node("console.log(c.feeAccount(583231))"); FEES = node("console.log(c.PROGRAM.fees)")
+MINT = fx["splits"][0]["want"]["mint"]; SPLIT = node(f"console.log(c.splitAccount('{MINT}'))"); PAYEE = fx["splits"][0]["want"]["payees"][0]["address"]
+import base64
+def split_paying_me():
+    raw = bytearray(base64.b64decode(fx["splits"][0]["data"])); raw[80:112] = bytes(json.loads(node(f"console.log(JSON.stringify([...c.fromBase58('{ME}')]))"))); return base64.b64encode(raw).decode()
+SPLIT_DATA = split_paying_me(); FEE_DATA = fx["feeAccounts"][0]["data"]
+NASTY = "<img src=x onerror=alert(1)>\u202eevil"
+state = {"file": None, "refuse": False, "none": False, "profile": True, "calls": []}
+def solana(route):
+    q = json.loads(route.request.post_data); m, p = q["method"], q["params"]; state["calls"].append(m)
+    if m == "getMinimumBalanceForRentExemption": r = 790525
+    elif m == "getProgramAccounts":
+        if state["refuse"]: return route.fulfill(status=403, body="{}")
+        r = [{"pubkey": SPLIT}] if not state["none"] and p[1]["filters"][1]["memcmp"]["offset"] == 80 else []
+    else:
+        def one(a):
+            if a == ME: return {"lamports": 41700790525, "owner": FEES, "data": [FEE_DATA, "base64"]}
+            if a == SPLIT: return {"lamports": 1, "owner": FEES, "data": [SPLIT_DATA, "base64"]}
+            if a == MINT: return {"lamports": 1, "owner": "T", "data": {"parsed": {"info": {"extensions": [{"extension": "tokenMetadata", "state": {"name": NASTY, "symbol": "BAD"}}]}}} if p[1]["encoding"] == "jsonParsed" else ["AA==", "base64"]}
+        r = {"value": [one(a) for a in p[0]]}
+    route.fulfill(json={"jsonrpc": "2.0", "id": 1, "result": r}, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+def github(route):
+    if "/repos/" in route.request.url:
+        return route.fulfill(status=200 if state["profile"] else 404, json={"default_branch": "trunk"}, headers={"access-control-allow-origin": "*"})
+    known = re.search(r"/(users/octocat|user/583231)$", route.request.url, re.I)
+    route.fulfill(status=200 if known else 404, json={"id": 583231, "login": "octocat", "type": "User"} if known else {}, headers={"access-control-allow-origin": "*"})
+def raw(route):
+    ok = state["file"] and route.request.url.endswith("/octocat/octocat/HEAD/COIN.md")
+    route.fulfill(status=200 if ok else 404, body=state["file"] if ok else "", headers={"access-control-allow-origin": "*"})
+def shot(page, name):
+    if SHOTS: page.wait_for_timeout(600); page.screenshot(path=f"{SHOTS}/{name}.png", full_page=name.endswith("full"))
+def check(name, ok):
+    print("ok  " if ok else "FAIL", name)
+    if not ok: check.bad += 1
+check.bad = 0
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
+    ctx = b.new_context(viewport={"width": 1280, "height": 860}, permissions=["clipboard-read", "clipboard-write"])
+    page = ctx.new_page(); problems = []
+    page.on("console", lambda m: problems.append(m.text) if m.type == "error" and "404" not in m.text and "403" not in m.text else None)
+    page.on("pageerror", lambda e: problems.append(str(e))); page.on("dialog", lambda d: (problems.append("dialog"), d.dismiss()))
+    for pat, fn in ((re.compile(r"https://solana(-rpc\.publicnode|\.leorpc)\.com/.*"), solana), ("https://api.github.com/**", github), ("https://raw.githubusercontent.com/**", raw)): ctx.route(pat, fn)
+    page.goto(URL); shot(page, "home-full")
+    check("nothing is asked for until someone looks something up", not state["calls"])
+    look = lambda t: (page.fill("#q", t), page.click("#lookup button"), page.wait_for_timeout(50), page.wait_for_selector("#lookup button:not([disabled])"))
+    page.click("#lookup button"); check("an empty search says what to type", "octocat" in page.inner_text("#q-error"))
+    look("octocat"); t = page.inner_text("#result")
+    check("a developer sees the money and the coin", "41.7 SOL waiting" in t and MINT in t and "1 coin sends" in t)
+    check("a coin name can't run code or flip text", "<img src=x" in t and "\u202e" not in t and page.locator("#result img").count() == 0)
+    check("the address can be shared", page.url.endswith("?q=octocat")); shot(page, "developer")
+    page.click("text=Write your statement >> nth=1"); page.wait_for_timeout(1000); check("the statement fills in their name and main branch", "octocat/octocat/new/trunk?filename=COIN.md" in page.get_attribute("#w-github", "href"))
+    page.click("#w-copy"); copied = page.evaluate("navigator.clipboard.readText()"); check("copying gives a file this page can read", "not-my-coin: 1" in copied)
+    state["file"] = copied; look(MINT); t = page.inner_text("#result")
+    check("the coin now says it's not theirs", "not theirs" in t and page.get_attribute("#coin", "data-face") == "no"); check("the small coin is drawn at full size", page.locator(".coin.small .coin-face").bounding_box()["width"] > 110); shot(page, "coin-no")
+    page.fill("#claim", "octocat/app"); page.click("text=Check the project"); page.wait_for_selector("text=It does send fees"); check("a claimed project can be checked", True)
+    state["file"] = f"not-my-coin: 1\nCoin: {MINT} mine"; look(MINT); check("a developer can say a coin is theirs", page.get_attribute("#coin", "data-face") == "yes" and "good buy" in page.inner_text("#result"))
+    state["file"] = None; state["refuse"] = True; look("octocat"); t = page.inner_text("#result")
+    check("if the coin search is refused, the amount still shows", "41.7 SOL waiting" in t and "Couldn’t list the coins" in t); state["refuse"] = False
+    state["none"] = True; look("octocat"); check("an empty coin search isn't taken as proof there are none", "may be hiding" in page.inner_text("#result")); state["none"] = False
+    state["profile"] = False; page.fill("#w-login", "newperson"); page.wait_for_selector("text=Create your profile project")
+    check("without a profile project, it helps make one", page.get_attribute("#w-github", "href") == "https://github.com/new?name=newperson&visibility=public"); shot(page, "no-profile")
+    state["profile"] = True; page.click("text=check again"); page.wait_for_selector("text=Add it on GitHub"); check("and carries on once it's there", "newperson/newperson/new/trunk" in page.get_attribute("#w-github", "href"))
+    look("nobody-here"); check("an unknown account says so", "no GitHub account" in page.inner_text("#result"))
+    page.check("input[value=known]"); check("a coin's address is needed to say you know about it", page.is_hidden("#w-github"))
+    page.fill("#w-mint", MINT); page.wait_for_selector("#w-github:not([hidden])"); check("and then the file is ready", page.is_visible("#w-github") and "known" in page.inner_text("#w-out"))
+    for ex in ("#example-dev", "#example-coin"):
+        page.goto(URL); n = len(state["calls"]); page.click(ex); check(f"{ex} is labelled as made up and asks nothing", "made up" in page.inner_text("#result") and len(state["calls"]) == n); shot(page, ex[1:])
+    for w in (320, 390, 768):
+        page.set_viewport_size({"width": w, "height": 800}); page.goto(URL); page.click("#example-dev")
+        check(f"nothing spills sideways at {w}px", page.evaluate("document.documentElement.scrollWidth <= innerWidth")); shot(page, f"w{w}-full")
+    check("no errors on the page", not problems); [print("   ", x) for x in problems]
+    b.close()
+sys.exit(1 if check.bad else 0)

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffd21a">
+  <title>Not My Coin: see which crypto coins use your GitHub name</title>
+  <meta name="description" content="Anyone can make a coin that names a GitHub developer. See the coins linked to your account, any fees waiting for you, and say publicly which ones aren't yours. Free, no wallet needed.">
+  <meta property="og:title" content="Not My Coin">
+  <meta property="og:description" content="Has someone made a coin with your name on it? Look up any GitHub account or pump.fun coin. Free, no wallet needed.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lifeboatlabs.github.io/not-my-coin/">
+  <meta property="og:image" content="https://lifeboatlabs.github.io/not-my-coin/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Not My Coin: has someone made a coin with your name on it?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Lifeboat_labs">
+  <link rel="canonical" href="https://lifeboatlabs.github.io/not-my-coin/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="config.js?v=3" defer></script>
+  <script src="core.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the main content</a>
+  <div class="notice-top">
+    <header class="wrap site-header">
+      <a class="brand" href="./">Not My Coin</a>
+      <nav aria-label="Page">
+        <a href="#statement">Write your statement</a>
+        <a href="#safe">Stay safe</a>
+        <a href="https://github.com/LifeboatLabs/not-my-coin">Source code</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap hero">
+      <div class="hero-copy">
+        <h1>Has someone made a coin with your name on it?</h1>
+        <p class="lede">Anyone can launch a pump.fun coin that names a GitHub developer, without asking them. Look up an account to see its coins and any fees waiting, or look up a coin to see what the developer has said about it.</p>
+        <form id="lookup" class="lookup" novalidate>
+          <label for="q">GitHub name or coin address</label>
+          <div class="lookup-row">
+            <input id="q" name="q" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" aria-describedby="q-error">
+            <button type="submit">Look it up</button>
+          </div>
+          <p id="q-error" class="field-error" role="alert"></p>
+        </form>
+        <p class="fine">No wallet and no sign-in. <button type="button" class="linkish" id="example-dev">See an example account</button> or <button type="button" class="linkish" id="example-coin">an example coin</button></p>
+        <noscript><p>The lookup needs JavaScript turned on.</p></noscript>
+      </div>
+      <div class="coin" id="coin" data-face="blank" aria-hidden="true"><div class="coin-face"><span id="coin-word">Whose?</span></div></div>
+    </main>
+  </div>
+
+  <section id="result" class="wrap result" aria-live="polite" tabindex="-1" hidden></section>
+
+  <section class="wrap block" aria-labelledby="why-title">
+    <h2 id="why-title">Why this exists</h2>
+    <div class="columns">
+      <p>Since February 2026, pump.fun has let people send a coin&rsquo;s trading fees to any GitHub account. The developer doesn&rsquo;t have to agree, or even know. The money waits until they claim it.</p>
+      <p>On 25 September 2026, <a href="https://github.com/lkristof55/payblame">payblame</a> counted 11,458 GitHub accounts with fees set up this way. 10,286 of them had never claimed. About 17,500 SOL was waiting.</p>
+      <p>Traders are left guessing whether a developer is involved, and developers get blamed for coins they never made. One small file settles it.</p>
+    </div>
+  </section>
+
+  <section id="statement" class="block statement" aria-labelledby="statement-title" tabindex="-1">
+    <div class="wrap writer">
+      <form id="writer" novalidate>
+        <h2 id="statement-title">Say it once, in one file</h2>
+        <p>Add a <strong>COIN.md</strong> file to GitHub. Only you can put it there, so people can trust it, and this page reads it.</p>
+        <label for="w-login">Your GitHub name</label>
+        <input id="w-login" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="39">
+        <fieldset>
+          <legend>What&rsquo;s true for you?</legend>
+          <label class="choice"><input type="radio" name="stance" value="none" checked> <span>No coin is mine</span></label>
+          <label class="choice"><input type="radio" name="stance" value="known"> <span>I know about a coin, but I didn&rsquo;t make it</span></label>
+          <label class="choice"><input type="radio" name="stance" value="mine"> <span>I made or approved a coin</span></label>
+        </fieldset>
+        <div id="w-mint-box" hidden>
+          <label for="w-mint">That coin&rsquo;s address</label>
+          <input id="w-mint" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-describedby="w-mint-error">
+          <p id="w-mint-error" class="field-error" role="alert"></p>
+        </div>
+        <fieldset>
+          <legend>Are you taking the creator fees?</legend>
+          <label class="choice"><input type="radio" name="fees" value="not claiming"> <span>No</span></label>
+          <label class="choice"><input type="radio" name="fees" value="claiming"> <span>Yes</span></label>
+          <label class="choice"><input type="radio" name="fees" value="undecided" checked> <span>I haven&rsquo;t decided</span></label>
+        </fieldset>
+      </form>
+      <div class="paper">
+        <h3>COIN.md</h3>
+        <pre id="w-out" tabindex="0"></pre>
+        <div class="actions">
+          <a id="w-github" class="button" href="#statement" rel="noopener">Add it on GitHub</a>
+          <button type="button" class="button quiet" id="w-copy">Copy the text</button>
+        </div>
+        <p class="hint" id="w-hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="safe" class="wrap block" aria-labelledby="safe-title" tabindex="-1">
+    <h2 id="safe-title">Stay safe</h2>
+    <dl class="facts">
+      <dt>If you&rsquo;re a developer</dt>
+      <dd>People will message you with links to &ldquo;claim your fees&rdquo;. Don&rsquo;t use them. Type pump.fun into your browser yourself, sign in with GitHub, and never share a wallet&rsquo;s recovery phrase. You don&rsquo;t have to claim anything. Taking the money can look like support for the coin, and you may owe tax on it.</dd>
+      <dt>If you&rsquo;re a trader</dt>
+      <dd>A coin paying a developer does not mean they made it, back it or know about it. Even &ldquo;mine&rdquo; only means the developer said so. It doesn&rsquo;t make a coin a good buy, and most lose value quickly.</dd>
+      <dt>What this page can miss</dt>
+      <dd>It only covers pump.fun coins that pay a GitHub account directly. A coin can use your name and send you nothing, and it won&rsquo;t be in your list. Paste its address to check it.</dd>
+    </dl>
+    <details class="server" id="servers">
+      <summary>Use a different Solana server</summary>
+      <p>Free public servers get busy, and many won&rsquo;t search for all of a developer&rsquo;s coins. A free account at <a href="https://www.helius.dev/">helius.dev</a> gives you your own address, which does. Paste the whole address here. It&rsquo;s kept in this browser only, so treat it like a password and don&rsquo;t share it.</p>
+      <form id="server-form" novalidate>
+        <label for="server">Server address</label>
+        <div class="lookup-row"><input id="server" type="url" autocomplete="off" spellcheck="false" placeholder="https://"><button type="submit">Save</button></div>
+        <p id="server-note" class="hint" role="status"></p>
+      </form>
+    </details>
+  </section>
+
+  <footer class="wrap footer">
+    <p>Made by <a href="https://lifeboatlabs.github.io/">Lifeboat Labs</a>. Free and open source. Not affiliated with GitHub, pump.fun or Solana, and not financial advice.</p>
+    <p id="privacy">Lookups go straight from your browser to GitHub and Solana. Nothing is sent to us.</p>
+  </footer>
+</body>
+</html>

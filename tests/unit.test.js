@@ -1,0 +1,207 @@
+/* node tests/unit.test.js (no dependencies) */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const core = require('../core.js');
+const fx = require('./fixtures.json');
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const bytes = (s) => new Uint8Array(Buffer.from(s, 'base64'));
+const addr = () => core.toBase58(new Uint8Array(crypto.randomBytes(32)));
+
+test('sha256 matches Node', () => {
+  for (let i = 0; i < 200; i++) { const b = crypto.randomBytes(i); assert.deepEqual(Buffer.from(core.sha256(b)), crypto.createHash('sha256').update(b).digest()); }
+});
+test('addresses match pump.fun’s official SDK', () => {
+  for (const x of fx.githubFeeAddresses) assert.equal(core.feeAccount(x.id), x.address);
+  for (const x of fx.splitAddresses) assert.equal(core.splitAccount(x.mint), x.address);
+});
+test('accounts made with pump.fun’s published layout read back exactly', () => {
+  for (const x of fx.splits) assert.deepEqual(core.readSplit(bytes(x.data)), x.want);
+  for (const x of fx.feeAccounts) assert.deepEqual(core.readFeeAccount(bytes(x.data)), x.want);
+});
+test('damaged or unrelated accounts are refused, not guessed', () => {
+  const b = bytes(fx.splits[2].data);
+  assert.equal(core.readSplit(b.slice(0, 90)), null);
+  const wrong = b.slice(); wrong[0] ^= 1; assert.equal(core.readSplit(wrong), null);
+  const many = b.slice(); many[76] = 200; assert.equal(core.readSplit(many), null);
+  assert.equal(core.readFeeAccount(b), null);
+  assert.equal(core.readFeeAccount(new Uint8Array(0)), null);
+  assert.equal(core.readMetadataName(new Uint8Array(80).fill(255)), null);
+});
+test('what people type', () => {
+  const mint = fx.splitAddresses[0].mint;
+  const dev = (login, repo = null) => ({ kind: 'dev', login, repo });
+  assert.deepEqual(core.parseQuery(' @octocat '), dev('octocat'));
+  assert.deepEqual(core.parseQuery('https://github.com/octocat/Hello-World.git?x=1#y'), dev('octocat', 'Hello-World'));
+  assert.deepEqual(core.parseQuery('github.com/octocat/'), dev('octocat'));
+  assert.deepEqual(core.parseQuery(mint), { kind: 'coin', mint });
+  assert.deepEqual(core.parseQuery(`https://pump.fun/coin/${mint}?ref=1`), { kind: 'coin', mint });
+  for (const bad of ['', '  ', '-bad', 'bad-', 'a--b', 'has space', 'a/..', 'x'.repeat(40), '<script>', null]) assert.equal(core.parseQuery(bad), null, String(bad));
+});
+test('a statement survives being written and read', () => {
+  const [a, b, c] = [addr(), addr(), addr()];
+  const text = core.writeStatement({ login: 'octocat', date: '2026-12-21', fees: 'not claiming', coins: [{ mint: a, status: 'known' }, { mint: b, status: 'mine' }] });
+  const s = core.readStatement(text);
+  assert.equal(s.fees, 'not claiming'); assert.equal(s.updated, '2026-12-21');
+  assert.equal(core.statementOn(s, a), 'known'); assert.equal(core.statementOn(s, b), 'mine'); assert.equal(core.statementOn(s, c), 'not-mine');
+  assert.deepEqual(core.readStatement(text.replace(/\n/g, '\r\n')), s);
+  assert.match(core.writeStatement({ login: 'x', date: '2026-12-21' }), /not made or approved any coin/);
+});
+test('statements that are missing, vague or contradictory never count as approval', () => {
+  const a = addr();
+  assert.equal(core.readStatement('My coin is great, buy it'), null);
+  assert.equal(core.readStatement('not-my-coin: 1\n' + 'x'.repeat(20001)), null);
+  assert.equal(core.statementOn(null, a), 'silent');
+  assert.equal(core.statementOn(core.readStatement('not-my-coin: 1'), a), 'silent');
+  assert.equal(core.statementOn(core.readStatement(`not-my-coin: 1\nCoin: ${a} mine\nCoin: ${a} not mine`), a), 'unclear');
+  assert.equal(core.statementOn(core.readStatement(`not-my-coin: 1\nCoin: ${a} probably mine`), a), 'silent');
+  assert.equal(core.statementOn(core.readStatement('not-my-coin: 1'), 'constructor'), 'silent');
+});
+test('the overall answer takes the most careful reading', () => {
+  const r = (...says) => ({ payees: says.map((s) => ({ kind: 'github', says: s })) });
+  assert.equal(core.verdict(r('mine')), 'mine');
+  assert.equal(core.verdict(r('mine', 'known')), 'known');
+  assert.equal(core.verdict(r('mine', 'silent')), 'silent');
+  assert.equal(core.verdict(r('mine', 'not-mine')), 'not-mine');
+  assert.equal(core.verdict(r('mine', 'unknown')), 'unknown');
+  assert.equal(core.verdict({ payees: [{ kind: 'wallet' }] }), 'no-developer');
+  assert.equal(core.verdict(r('mine'), { says: 'not-mine' }), 'not-mine');
+});
+
+// ---------- a pretend Solana and GitHub ----------
+const b58 = (a) => core.fromBase58(a);
+const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
+const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+const u64 = (n) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
+function splitData(mint, payees, locked = true) {
+  const b = Buffer.concat([Buffer.from([216, 74, 9, 0, 56, 140, 93, 75, 1, 2, 1]), b58(mint), b58(addr()), Buffer.from([locked ? 1 : 0]), u32(payees.length), ...payees.flatMap(([a, bps]) => [b58(a), u16(bps)])]);
+  return Buffer.concat([b, Buffer.alloc(1024 - b.length)]);
+}
+const feeData = (id, platform = 2, claimed = 0) => Buffer.concat([Buffer.from([139, 96, 53, 17, 42, 169, 206, 150, 1, 1]), u32(id.length), Buffer.from(id), Buffer.from([platform]), u64(claimed), u64(claimed ? 1766000000 : 0), u64(0), Buffer.alloc(120 + 20 - id.length)]);
+function world() {
+  const w = { accounts: {}, files: {}, users: { octocat: { id: 583231, login: 'octocat', type: 'User' } }, status: {} };
+  w.put = (a, data, lamports = 1e6, owner = core.PROGRAM.fees) => { w.accounts[a] = { data, lamports, owner }; };
+  w.fetch = async (url, o) => {
+    const reply = (status, body) => ({ status, ok: status < 300, json: async () => body, text: async () => String(body) });
+    if (url.startsWith('https://api.github.com')) {
+      if (w.status.github) return reply(w.status.github, {});
+      const [, kind, key] = url.match(/com\/(users?)\/(.+)$/);
+      const u = Object.values(w.users).find((x) => (kind === 'users' ? x.login.toLowerCase() === key.toLowerCase() : String(x.id) === key));
+      return u ? reply(200, u) : reply(404, {});
+    }
+    if (url.startsWith('https://raw.')) { const f = w.files[url.replace('https://raw.githubusercontent.com/', '')]; return f ? reply(200, f) : reply(404, ''); }
+    const { method, params } = JSON.parse(o.body);
+    if (w.status[method]) return reply(w.status[method], {});
+    const give = (a, opt) => a && { lamports: a.lamports, owner: a.owner, data: a.parsed && opt.encoding === 'jsonParsed' ? a.parsed : [Buffer.from(opt.dataSlice ? a.data.subarray(0, opt.dataSlice.length) : a.data).toString('base64'), 'base64'] };
+    if (method === 'getMinimumBalanceForRentExemption') return reply(200, { result: 1000000 });
+    if (method === 'getMultipleAccounts') return reply(200, { result: { value: params[0].map((a) => give(w.accounts[a], params[1]) || null) } });
+    const f = params[1].filters[1].memcmp;
+    return reply(200, { result: Object.entries(w.accounts).filter(([, a]) => a.owner === core.PROGRAM.fees && a.data.length === 1024 && core.toBase58(new Uint8Array(a.data.subarray(f.offset, f.offset + 32))) === f.bytes).map(([pubkey]) => ({ pubkey })) });
+  };
+  w.client = core.client({ rpc: 'https://solana.test', fetch: w.fetch });
+  w.coin = (payees, name, locked) => {
+    const mint = addr();
+    w.put(core.splitAccount(mint), splitData(mint, payees, locked));
+    w.accounts[mint] = { lamports: 1, owner: core.PROGRAM.token, data: Buffer.alloc(82), parsed: { parsed: { info: { extensions: name ? [{ extension: 'tokenMetadata', state: { name, symbol: 'TST' } }] : [] } } } };
+    return mint;
+  };
+  return w;
+}
+
+test('a developer: the money waiting and every coin, wherever they sit in the split', async () => {
+  const w = world(), me = core.feeAccount(583231), other = addr();
+  w.put(me, feeData('583231'), 2.5e9 + 1e6);
+  const first = w.coin([[me, 10000]], 'First');
+  const last = w.coin([...Array.from({ length: 9 }, () => [addr(), 1000]), [me, 1000]], 'Last', false);
+  w.coin([[other, 10000]], 'Someone else');
+  const d = await w.client.developer('OctoCat');
+  assert.equal(d.user.login, 'octocat'); assert.equal(d.fees.waiting, 2.5); assert.equal(d.fees.lastClaimed, null); assert.equal(d.statement, null);
+  const steps = [];
+  const found = await w.client.coinsPaying(d.address, (x) => steps.push(x));
+  assert.equal(found.total, 2); assert.equal(steps.at(-1), 1);
+  const by = Object.fromEntries(found.coins.map((c) => [c.mint, c]));
+  assert.equal(by[first].bps, 10000); assert.equal(by[first].name, 'First'); assert.equal(by[last].bps, 1000); assert.equal(by[last].locked, false);
+});
+test('a developer with nothing set up, or who doesn’t exist', async () => {
+  const w = world();
+  assert.equal((await w.client.developer('octocat')).fees, null);
+  await assert.rejects(w.client.developer('nobody'), { code: 'NO_USER' });
+});
+test('a coin: who is paid and what they’ve said', async () => {
+  const w = world(), me = core.feeAccount(583231), wallet = addr();
+  w.put(me, feeData('583231', 2, 5e9));
+  const mint = w.coin([[me, 6000], [wallet, 4000]], 'Test');
+  let r = await w.client.coin(mint);
+  assert.deepEqual(r.payees.map((p) => [p.kind, p.bps]), [['github', 6000], ['wallet', 4000]]);
+  assert.equal(r.payees[0].claimed, true); assert.equal(core.verdict(r), 'silent');
+  w.files['octocat/octocat/HEAD/COIN.md'] = core.writeStatement({ login: 'octocat', date: '2026-12-21' });
+  r = await w.client.coin(mint);
+  assert.equal(core.verdict(r), 'not-mine');
+  const p = await w.client.project(r, 'octocat', 'app');
+  assert.equal(p.paid, true); assert.equal(p.says, 'not-mine');
+});
+test('claiming fees is never treated as approval', async () => {
+  const w = world(), me = core.feeAccount(583231);
+  w.put(me, feeData('583231', 2, 5e9));
+  assert.equal(core.verdict(await w.client.coin(w.coin([[me, 10000]], 'Test'))), 'silent');
+});
+test('a coin that names a project but pays someone else', async () => {
+  const w = world();
+  const r = await w.client.coin(w.coin([[addr(), 10000]], 'Fake'));
+  assert.equal(core.verdict(r), 'no-developer');
+  assert.equal((await w.client.project(r, 'octocat', 'app')).paid, false);
+});
+test('a project’s own file wins over the account’s', async () => {
+  const w = world(), a = addr();
+  w.files['octocat/octocat/HEAD/COIN.md'] = 'not-my-coin: 1\nAny other coin: not mine';
+  w.files['octocat/app/HEAD/COIN.md'] = `not-my-coin: 1\nCoin: ${a} mine`;
+  assert.equal(core.statementOn(await w.client.statement('octocat', 'app'), a), 'mine');
+  assert.equal(core.statementOn(await w.client.statement('octocat'), a), 'not-mine');
+});
+test('look-alike accounts owned by another program are ignored', async () => {
+  const w = world(), me = core.feeAccount(583231), mint = addr();
+  w.put(core.splitAccount(mint), splitData(mint, [[me, 10000]]), 1e6, addr());
+  w.accounts[mint] = { lamports: 1, owner: core.PROGRAM.token, data: Buffer.alloc(82) };
+  assert.equal((await w.client.coin(mint)).split, null);
+});
+test('problems are named, not hidden', async () => {
+  const w = world();
+  await assert.rejects(w.client.coin(addr()), { code: 'NO_COIN' });
+  w.status.getMultipleAccounts = 403; await assert.rejects(w.client.coin(addr()), { code: 'SOLANA_BUSY' });
+  w.status = { github: 403 }; await assert.rejects(w.client.developer('octocat'), { code: 'GITHUB_BUSY' });
+});
+test('if one Solana server refuses, the next one is asked and remembered', async () => {
+  const w = world(), hits = [];
+  const c = core.client({ rpc: ['https://one.test', 'https://two.test'], fetch: (u, o) => { if (u.includes('.test')) { hits.push(u); if (u.includes('one')) throw new TypeError('Failed to fetch'); } return w.fetch(u, o); } });
+  const mint = w.coin([[addr(), 10000]], 'Test');
+  assert.equal((await c.coin(mint)).name, 'Test');
+  assert.equal(hits.filter((u) => u.includes('one')).length, 1);
+});
+test('a server problem is explained without giving away the address', async () => {
+  const c = core.client({ rpc: 'https://solana.test/secret?api-key=SECRET', fetch: async () => ({ status: 401, ok: false }) });
+  await assert.rejects(c.coin(addr()), (e) => e.detail === 'solana.test: not allowed (401)');
+});
+test('the helper only passes on this site’s questions', async () => {
+  const { allowed, default: worker } = await import('../worker/worker.js');
+  const head = core.toBase58(Uint8Array.from([216, 74, 9, 0, 56, 140, 93, 75]));
+  assert.ok(read('worker/worker.js').includes(`'${head}'`));
+  const w = world(), me = core.feeAccount(583231), seen = [];
+  w.put(me, feeData('583231')); const mint = w.coin([[me, 10000]], 'Test');
+  const spy = core.client({ rpc: 'https://solana.test', fetch: (u, o) => { if (u === 'https://solana.test') seen.push(JSON.parse(o.body)); return w.fetch(u, o); } });
+  await spy.coinsPaying((await spy.developer('octocat')).address); await spy.coin(mint);
+  assert.ok(seen.length > 10); for (const q of seen) assert.ok(allowed(q, head), q.method);
+  const wide = JSON.parse(JSON.stringify(seen.find((q) => q.method === 'getProgramAccounts')));
+  wide.params[1].filters.pop(); assert.ok(!allowed(wide, head));
+  assert.ok(!allowed({ jsonrpc: '2.0', method: 'sendTransaction', params: ['x'] }, head));
+  const ask = (origin, body) => worker.fetch(new Request('https://w.test', { method: 'POST', headers: { origin }, body }), { RPC_URL: 'https://unused.test' }, {});
+  assert.equal((await ask('https://evil.example', JSON.stringify(seen[0]))).status, 403);
+  assert.equal((await ask('https://lifeboatlabs.github.io', 'not json')).status, 403);
+});
+test('the page can’t ask for a wallet, and versions match', () => {
+  const all = read('index.html') + read('app.js') + read('core.js');
+  for (const bad of ['window.solana', 'signTransaction', 'sendTransaction', 'wallet-adapter', 'innerHTML', 'eval(']) assert.ok(!all.includes(bad), bad);
+  for (const f of ['core.js', 'app.js', 'config.js', 'styles.css']) assert.ok(read('index.html').includes(`${f}?v=${core.VERSION}`), f);
+});
