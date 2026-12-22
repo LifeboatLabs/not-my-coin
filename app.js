@@ -315,7 +315,7 @@
     finally { button.disabled = false; }
   });
   // If this site uses its own helper, say so.
-  if (window.NMC_CONFIG.helper) $('privacy').textContent = 'GitHub lookups go straight from your browser. Solana lookups pass through our helper, which doesn’t keep a record of them.';
+  if (window.NMC_CONFIG.helper) $('privacy').textContent = 'GitHub lookups go straight from your browser. Solana lookups pass through our helper, which doesn’t keep a record of them, or a free public server if it’s busy.';
   try {
     $('server').value = localStorage.getItem(SERVER_KEY) || '';
     if ($('server').value) $('server-note').textContent = 'Lookups are using this server.';

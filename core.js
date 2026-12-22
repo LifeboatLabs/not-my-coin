@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 4;
+  const VERSION = 5;
   const FILE = 'COIN.md';
 
   const PROGRAM = {

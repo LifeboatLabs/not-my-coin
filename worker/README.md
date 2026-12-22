@@ -9,7 +9,7 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account, and a
 1. In Cloudflare, open **Workers & Pages**, create a Worker from the "Hello World" example, name it `not-my-coin` and deploy it.
 2. Choose **Edit code**, delete what's there, paste in all of [worker.js](worker.js) and deploy again.
 3. In the Worker's **Settings**, add a variable. Set the type to **Secret**, the name to `RPC_URL` and the value to your whole Solana address, including the key. Deploy.
-4. In `config.js` in the main folder, make the Worker's address (it ends in `workers.dev`) the only one in `rpc`, and set `helper` to `true`. That updates the page's privacy note too.
+4. In `config.js` in the main folder, put the Worker's address (it ends in `workers.dev`) first in `rpc`, and set `helper` to `true`. That updates the page's privacy note too.
 5. Open the live site and look up an account.
 
 ## Or from a terminal

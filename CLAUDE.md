@@ -6,7 +6,7 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 ## Files
 - `core.js`: addresses, account layouts, the COIN.md format and the lookups. No page code; unit tests load it in Node.
 - `app.js`: the page. Coin names are written by strangers: always `textContent`, never `innerHTML`, and go through `clean()`.
-- `config.js`: which Solana server to use. Never put a key in it.
+- `config.js`: which Solana servers to use. Our helper runs at not-my-coin.lifeboatlabs.workers.dev; its key is a Cloudflare secret. Never put a key in it.
 - `worker/`: optional Cloudflare helper that hides a key. If `core.js` asks a new kind of question, update `allowed()` (a test checks). Export only the default handler, so it can be pasted into Cloudflare.
 - `tests/fixtures.json`: made with pump.fun's official SDK 4.3.2 and IDL.
 

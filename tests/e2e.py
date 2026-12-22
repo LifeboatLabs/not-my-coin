@@ -51,9 +51,9 @@ with sync_playwright() as pw:
     page = ctx.new_page(); problems = []
     page.on("console", lambda m: problems.append(m.text) if m.type == "error" and not re.search("40[134]", m.text) else None)
     page.on("pageerror", lambda e: problems.append(str(e))); page.on("dialog", lambda d: (problems.append("dialog"), d.dismiss()))
-    for pat, fn in ((re.compile(r"https://solana(-rpc\.publicnode|\.leorpc)\.com/.*"), solana), ("https://api.github.com/**", github), ("https://raw.githubusercontent.com/**", raw)): ctx.route(pat, fn)
+    for pat, fn in ((re.compile(r"https://(solana-rpc\.publicnode\.com|solana\.leorpc\.com|not-my-coin\.lifeboatlabs\.workers\.dev)/.*"), solana), ("https://api.github.com/**", github), ("https://raw.githubusercontent.com/**", raw)): ctx.route(pat, fn)
     page.goto(URL); shot(page, "home-full")
-    check("nothing is asked for until someone looks something up", not state["calls"])
+    check("the page says lookups go through the helper", "our helper" in page.inner_text("#privacy")); check("nothing is asked for until someone looks something up", not state["calls"])
     look = lambda t: (page.fill("#q", t), page.click("#lookup button"), page.wait_for_timeout(50), page.wait_for_selector("#lookup button:not([disabled])"))
     page.click("#lookup button"); check("an empty search says what to type", "octocat" in page.inner_text("#q-error"))
     look("octocat"); t = page.inner_text("#result")

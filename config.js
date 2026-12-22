@@ -1,8 +1,8 @@
-/* Where Not My Coin asks its questions about Solana. It tries these free servers in order.
-   They answer web pages, but may refuse to search for all of a developer's coins. (Solana's own free server refuses web pages completely.)
-   For the public site, put your helper's address here on its own and set helper to true (see worker/README.md).
+/* Where Not My Coin asks its questions about Solana, in order.
+   The first is our helper (see worker/README.md), which can list all of a developer's coins. The others are free public servers,
+   used if the helper is busy: they can check a coin or an amount, but usually won't list coins.
    Never put a key in this file: anyone can read it. */
 window.NMC_CONFIG = {
-  rpc: ['https://solana-rpc.publicnode.com', 'https://solana.leorpc.com/?api_key=FREE'],
-  helper: false
+  rpc: ['https://not-my-coin.lifeboatlabs.workers.dev/', 'https://solana-rpc.publicnode.com', 'https://solana.leorpc.com/?api_key=FREE'],
+  helper: true
 };
