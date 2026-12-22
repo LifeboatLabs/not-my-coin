@@ -90,6 +90,19 @@ with sync_playwright() as pw:
     look("nobody-here"); check("an unknown account says so", "no GitHub account" in page.inner_text("#result"))
     page.check("input[value=known]"); check("a coin's address is needed to say you know about it", page.is_hidden("#w-github"))
     page.fill("#w-mint", MINT); page.wait_for_selector("#w-github:not([hidden])"); check("and then the file is ready", page.is_visible("#w-github") and "known" in page.inner_text("#w-out"))
+    OTHER = MANY[0][:-4] + "pump"
+    def press(address, html, before=None):
+        ctx.route("https://site.test/**", lambda r: r.fulfill(body=html, content_type="text/html", headers={"content-security-policy": "default-src 'none'"})); ctx.route("https://pump.fun/**", lambda r: r.fulfill(body=html, content_type="text/html", headers={"content-security-policy": "default-src 'none'"}))
+        t = ctx.new_page(); t.goto(address)
+        if before: t.evaluate(before)
+        with ctx.expect_page() as n: t.evaluate(node(f"console.log(c.buttonCode('{URL}'))"))
+        n.value.wait_for_load_state(); u = n.value.url; txt = n.value.inner_text("#q-error"); n.value.close(); t.close(); return u, txt
+    check("the button checks the coin on pump.fun", f"?q={MINT}" in press(f"https://pump.fun/coin/{MINT}?x=1", f"<p>{OTHER}</p>")[0])
+    check("the button finds the one coin on another site", f"?q={OTHER}" in press("https://site.test/pair/abc", f"<p>Address</p><a href='https://pump.fun/coin/{OTHER}'>pump</a>")[0])
+    check("the button uses a selected address", f"?q={MINT}" in press("https://site.test/list", f"<p id=a>{MINT}</p><p>{OTHER}</p>", "getSelection().selectAllChildren(document.getElementById('a'))")[0])
+    u, txt = press("https://site.test/list", f"<p>{OTHER}</p><p>{'2' * 38}pump</p>"); check("with two coins on the page, it asks instead of guessing", "?q=" not in u and "couldn’t tell which coin" in txt)
+    page.goto(f"{URL}?title=&text=Look%20https%3A%2F%2Fpump.fun%2Fcoin%2F{MINT}"); page.wait_for_selector("text=Star it on GitHub"); check("a coin shared from a phone is checked", page.url.endswith(f"?q={MINT}"))
+    page.goto(URL); page.click("#bookmark"); check("clicking the button here says to drag it", "drag it" in page.inner_text("#bookmark-hint")); page.evaluate("document.getElementById('traders').scrollIntoView()"); shot(page, "traders")
     for ex in ("#example-dev", "#example-coin"):
         page.goto(URL); n = len(state["calls"]); page.click(ex); check(f"{ex} is labelled as made up and asks nothing", "made up" in page.inner_text("#result") and len(state["calls"]) == n); shot(page, ex[1:])
     for w in (320, 390, 768):

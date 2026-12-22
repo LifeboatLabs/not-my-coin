@@ -18,6 +18,7 @@ On 25 September 2026, [payblame](https://github.com/lkristof55/payblame) counted
 
 - **Type a GitHub name** to see the fees waiting for that account and the coins that send them.
 - **Paste a coin's address** to see who gets its fees and what those developers have said. You can also check the project it says it's for. Every answer has its own link to share.
+- **Use the button**: drag "Whose coin?" from [the page](https://lifeboatlabs.github.io/not-my-coin/#traders) to your bookmarks bar, then click it on any coin's page. On Android you can install the page and share a coin to it.
 - **Write your statement**: one small file, COIN.md, that says which coins are yours, if any.
 
 ## The file

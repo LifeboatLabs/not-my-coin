@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffd21a">
@@ -21,10 +21,12 @@
   <meta name="twitter:site" content="@Lifeboat_labs">
   <link rel="canonical" href="https://lifeboatlabs.github.io/not-my-coin/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=8">
-  <script src="config.js?v=8" defer></script>
-  <script src="core.js?v=8" defer></script>
-  <script src="app.js?v=8" defer></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <script src="config.js?v=9" defer></script>
+  <script src="core.js?v=9" defer></script>
+  <script src="app.js?v=9" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the main content</a>
@@ -33,6 +35,7 @@
       <a class="brand" href="./">Not My Coin</a>
       <nav aria-label="Page">
         <a href="#statement">Write your statement</a>
+        <a href="#traders">For traders</a>
         <a href="#safe">Stay safe</a>
         <a href="https://github.com/LifeboatLabs/not-my-coin">Source code</a>
       </nav>
@@ -108,6 +111,26 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="traders" class="wrap block" aria-labelledby="traders-title" tabindex="-1">
+    <h2 id="traders-title">Check a coin while you&rsquo;re looking at it</h2>
+    <div class="split">
+      <div>
+        <h3>On a computer</h3>
+        <p>Drag this up to your bookmarks bar:</p>
+        <p><a id="bookmark" class="button sign" href="#traders" draggable="true">Whose coin?</a></p>
+        <p>Then click it on any coin&rsquo;s page, on pump.fun or anywhere else. A new tab shows who gets the fees and what the developer says.</p>
+        <p class="hint" id="bookmark-hint" role="status">Can&rsquo;t see your bookmarks bar? Press Ctrl+Shift+B, or Cmd+Shift+B on a Mac.</p>
+      </div>
+      <div>
+        <h3>On an Android phone</h3>
+        <p>Open this page in Chrome, tap the three dots, then &ldquo;Add to Home screen&rdquo; and &ldquo;Install&rdquo;. After that, tap Share on a coin and pick Not My Coin.</p>
+        <h3>On an iPhone</h3>
+        <p>Copy the coin&rsquo;s link or address and paste it in the box at the top.</p>
+      </div>
+    </div>
+    <p>The button only runs when you click it. It finds the coin&rsquo;s address on the page and opens this site. If it can&rsquo;t tell which coin you mean, it asks. It never touches your wallet.</p>
   </section>
 
   <section id="safe" class="wrap block" aria-labelledby="safe-title" tabindex="-1">

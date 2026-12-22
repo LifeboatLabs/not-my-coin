@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 8;
+  const VERSION = 9;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -204,6 +204,36 @@
     }
     return null;
   }
+
+  // A coin or project inside a longer message, such as one shared from a phone. Ordinary words are never taken for names.
+  function findIn(text) {
+    for (const word of String(text || '').split(/\s+/)) {
+      const q = /pump\.fun\/|github\.com\//i.test(word) || isAddress(word) ? parseQuery(word) : null;
+      if (q) return q;
+    }
+    return null;
+  }
+
+  // The bookmark button. It runs on someone else's page, so it only reads the page and opens ours.
+  // If the page could be about more than one coin it asks, because checking the wrong one is worse than checking none.
+  function buttonCode(site) {
+    const run = function (site) {
+      const any = /[1-9A-HJ-NP-Za-km-z]{32,44}/, pump = /[1-9A-HJ-NP-Za-km-z]{28,40}pump(?![0-9A-Za-z])/g;
+      const url = location.href;
+      let coin = (String(getSelection()).trim().match(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/) || [])[0];
+      if (!coin && /(^|\.)pump\.fun$/.test(location.hostname)) coin = (location.pathname.match(any) || [])[0];
+      if (!coin) coin = (url.match(pump) || [])[0];
+      if (!coin) {
+        const links = [...document.querySelectorAll('a[href]')].map((a) => a.href).join(' ');
+        const found = new Set((document.body.innerText + ' ' + links).match(pump) || []);
+        if (found.size === 1) coin = [...found][0];
+      }
+      const to = site + (coin ? '?q=' + coin : '?which=1');
+      if (!window.open(to, '_blank')) location.href = to;
+    };
+    return `(${run.toString().replace(/\s+/g, ' ')})(${JSON.stringify(site)})`;
+  }
+  const bookmark = (site = SITE) => 'javascript:void ' + encodeURIComponent(buttonCode(site));
 
   // A server address, or just a Helius key on its own.
   function parseServer(raw) {
@@ -457,7 +487,7 @@
   }
 
   return {
-    VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, parseServer, isAddress,
+    VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, findIn, buttonCode, bookmark, parseServer, isAddress,
     readStatement, writeStatement, writeBadge, statementOn, readSplit, readFeeAccount, readMetadataName,
     feeAccount, splitAccount, tokenAccount, metadataAccount, sha256, toBase58, fromBase58, onCurve
   };

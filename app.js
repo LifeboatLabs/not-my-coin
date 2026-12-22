@@ -374,6 +374,16 @@
     if ($('server').value) $('server-note').textContent = 'Lookups are using this server.';
   } catch (e) { /* storage can be off */ }
   write();
+  $('bookmark').href = core.bookmark();
+  $('bookmark').addEventListener('click', (e) => { e.preventDefault(); $('bookmark-hint').textContent = 'Don’t click it here. Hold it down and drag it up to your bookmarks bar.'; });
   const asked = new URLSearchParams(location.search);
+  if (asked.get('which')) {
+    history.replaceState(null, '', location.pathname);
+    $('q-error').textContent = 'We couldn’t tell which coin that page was about. Copy the coin’s address and paste it here.';
+    $('q').focus();
+  }
+  // Shared from a phone: the coin's link can be in any of these.
+  const shared = core.findIn(['url', 'text', 'title'].map((k) => asked.get(k)).join(' '));
+  if (shared) { $('q').value = nameOf(shared); lookUp(nameOf(shared)); }
   if (asked.get('q')) { $('q').value = asked.get('q'); lookUp(asked.get('q'), asked.get('for')); }
 })();

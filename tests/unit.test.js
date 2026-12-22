@@ -237,6 +237,23 @@ test('the badge links back, names a picture that exists, and never claims a coin
     if (stance !== 'none') assert.ok(!b.includes('not-mine'));
   }
 });
+test('a coin is found inside a shared message, and words aren’t taken for names', () => {
+  const mint = 'HL8iyMPwp6NNztsmABLHNMUxS264bUadnxUXFT8Jpump';
+  assert.equal(core.findIn(`Look at this https://pump.fun/coin/${mint} wow`).mint, mint);
+  assert.equal(core.findIn('null null ' + mint).mint, mint);
+  assert.equal(core.findIn('see https://github.com/octocat/app today').login, 'octocat');
+  for (const x of ['', null, 'hello there', 'null null null']) assert.equal(core.findIn(x), null, String(x));
+});
+test('the bookmark button only reads and opens this site', () => {
+  const code = core.buttonCode('https://lifeboatlabs.github.io/not-my-coin/');
+  assert.ok(core.bookmark().startsWith('javascript:void ')); assert.equal(decodeURIComponent(core.bookmark().slice(16)), code);
+  for (const bad of ['fetch', 'XMLHttp', 'cookie', 'localStorage', 'solana', 'phantom', 'createElement', 'innerHTML', '//']) assert.ok(!code.replace('https://lifeboatlabs.github.io/not-my-coin/', '').includes(bad), bad);
+});
+test('the phone app’s files exist and share to the page', () => {
+  const m = JSON.parse(read('manifest.webmanifest'));
+  assert.deepEqual(m.share_target.params, { title: 'title', text: 'text', url: 'url' });
+  for (const i of m.icons) assert.equal(fs.readFileSync(path.join(__dirname, '..', i.src)).readUInt32BE(16), parseInt(i.sizes, 10));
+});
 test('the page can’t ask for a wallet, and versions match', () => {
   const all = read('index.html') + read('app.js') + read('core.js');
   for (const bad of ['window.solana', 'signTransaction', 'sendTransaction', 'wallet-adapter', 'innerHTML', 'eval(']) assert.ok(!all.includes(bad), bad);
