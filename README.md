@@ -49,6 +49,33 @@ Coin: <the coin's address> known
 
 You can write anything else you like around those lines. Anyone is welcome to read these files in their own tools.
 
+## Alerts
+
+Want to know when someone makes a coin that pays you? Add this file to any project of yours as `.github/workflows/coin-watch.yml`. The [page](https://lifeboatlabs.github.io/not-my-coin/#statement) can fill it in for you.
+
+```yaml
+name: Coin watch
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: LifeboatLabs/not-my-coin@v1
+```
+
+GitHub checks once a day and opens an issue when there's a new coin. If a coin already pays you, the first check tells you about it. If it can't check, the run fails so that you know.
+
+- **It can only write issues.** It has no other access, uses no other code, and [all of it is here](watch/index.js).
+- **In a public project, the issues are public.** Use a private one if you'd rather keep them to yourself.
+- **To watch more than one name**, add `with:` and `accounts: octocat, hubot` under the last line.
+- **GitHub pauses scheduled jobs** in a public project after 60 days without activity. Turn it back on from the Actions tab.
+- **Rather use your own Solana server?** Put its address in a secret and pass it as `solana-server`.
+
 ## The badge
 
 [![No coin is mine](https://lifeboatlabs.github.io/not-my-coin/badges/not-mine.svg)](https://lifeboatlabs.github.io/not-my-coin/)
@@ -74,7 +101,7 @@ The page asks GitHub for the account's number, works out the address of its pump
 
 To run it yourself, download it, run `python3 -m http.server` in the folder and open http://localhost:8000. For a busy site, see [worker](worker/README.md).
 
-Tests: `node tests/unit.test.js` and `python3 tests/e2e.py`.
+[![Tests](https://github.com/LifeboatLabs/not-my-coin/actions/workflows/tests.yml/badge.svg)](https://github.com/LifeboatLabs/not-my-coin/actions/workflows/tests.yml) `node tests/unit.test.js` and `python3 tests/e2e.py`.
 
 ## Thanks
 

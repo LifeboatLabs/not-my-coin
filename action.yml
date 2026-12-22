@@ -1,0 +1,22 @@
+name: 'Not My Coin watch'
+description: 'Opens an issue when someone makes a pump.fun coin that pays your GitHub account.'
+author: 'Lifeboat Labs'
+branding:
+  icon: 'bell'
+  color: 'yellow'
+inputs:
+  accounts:
+    description: 'GitHub names to watch, separated by commas. Leave it out to watch the owner of this project.'
+    default: ''
+  dry-run:
+    description: 'Set to true to only print what was found, without opening an issue.'
+    default: 'false'
+  solana-server:
+    description: 'Your own Solana server address, if you have one. Keep it in a secret.'
+    default: ''
+  token:
+    description: 'Used to open the issue. The default is right for almost everyone.'
+    default: ${{ github.token }}
+runs:
+  using: 'node24'
+  main: 'watch/index.js'

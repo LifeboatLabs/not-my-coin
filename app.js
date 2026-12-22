@@ -315,6 +315,7 @@
     typing = setTimeout(async () => { profiles.set(login, await newClient().profileBranch(login)); write(); }, 600);
   }
   let badgeText = '';
+  const watchFile = core.writeWatch();
   async function copyText(button, text, done) {
     const before = button.dataset.label || (button.dataset.label = button.textContent);
     try { await navigator.clipboard.writeText(text); button.textContent = done; }
@@ -349,6 +350,9 @@
     $('w-badge-img').src = stance === 'none' ? 'badges/not-mine.svg' : 'badges/which-coins.svg';
     $('w-badge-img').alt = stance === 'none' ? 'No coin is mine' : 'See which coins are mine';
     badgeText = ready ? core.writeBadge({ login, stance }) : '';
+    const branch = profiles.get(login);
+    $('w-watch').hidden = !login || !branch;
+    if (branch) $('w-watch-add').href = `https://github.com/${login}/${login}/new/${branch}?filename=${encodeURIComponent('.github/workflows/coin-watch.yml')}&value=${encodeURIComponent(watchFile)}`;
     const again = el('button', { type: 'button', class: 'linkish', text: 'check again', onclick: () => { profiles.delete(login); write(); } });
     $('w-hint').replaceChildren(...(!ready ? [login ? 'Add the coin’s address to finish.' : 'Type your GitHub name to finish.']
       : checking ? ['Checking your GitHub account.']

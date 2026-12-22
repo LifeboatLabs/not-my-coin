@@ -261,6 +261,50 @@ test('README lines are shown for a coin with no file, and never change the answe
   assert.equal(r.payees[0].readmes[0].repo, 'octocat/my-app'); assert.equal(r.payees[0].readmes[0].lines.length, 1); assert.equal(core.verdict(r), 'silent');
   assert.deepEqual(core.likelyProjects([{ name: 'My App', symbol: 'APP' }, { name: 'x', symbol: '$APP' }])[0], 'app');
 });
+test('the alert opens one issue per new coin, and never repeats itself', async () => {
+  const { run } = require('../watch/index.js');
+  const w = world(), me = core.feeAccount(583231), issues = [], log = [];
+  const env = { GITHUB_REPOSITORY: 'octocat/octocat', GITHUB_REPOSITORY_OWNER: 'octocat', INPUT_TOKEN: 'secret-token' };
+  let status = 201;
+  const f = async (url, o = {}) => {
+    if (url.includes('/repos/octocat/octocat/issues')) {
+      assert.equal(o.headers.authorization, 'Bearer secret-token');
+      if (o.method === 'GET') return { ok: true, status: 200, json: async () => issues };
+      if (status !== 201) return { ok: false, status, json: async () => ({}) };
+      issues.push({ ...JSON.parse(o.body), user: { login: 'github-actions[bot]' } });
+      return { ok: true, status, json: async () => ({}) };
+    }
+    if (!url.startsWith('https://api.github.com/')) assert.ok(!JSON.stringify(o.headers || {}).includes('secret-token'), 'the token only goes to GitHub: ' + url);
+    return w.fetch(url.startsWith('https://api.mainnet') || url.includes('workers.dev') ? 'https://solana.test' : url, o);
+  };
+  const go = (more) => run({ env: { ...env, ...more }, fetch: f, log: (x) => log.push(x), wait: 0 });
+  assert.equal(await go(), 0); assert.equal(issues.length, 0);
+  w.put(me, feeData('583231'));
+  await assert.rejects(go(), /did not show the coins/);
+  const first = w.coin([[me, 10000]], 'First');
+  assert.equal(await go(), 1); assert.equal(await go(), 0); assert.equal(issues.length, 1); assert.deepEqual(issues[0].assignees, ['octocat']);
+  issues.push({ user: { login: 'scammer' }, body: '<!-- not-my-coin-watch octocat ' + 'x'.repeat(44) + ' -->' });
+  const second = w.coin([[me, 5000]], '`@octocat` ![x](http://bad.test/a.png) <img>');
+  issues[1].body = issues[1].body.replace('x'.repeat(44), second);
+  assert.equal(await go(), 1); const last = issues.at(-1);
+  assert.ok(last.title.startsWith('A new pump.fun coin') && last.body.includes(second) && !last.body.includes(first));
+  assert.ok(last.body.includes('| `@octocat ![x](http://bad.test/a.png) im` |') || /\| `[^`|]*@octocat[^`|]*` \|/.test(last.body)); assert.ok(!last.body.includes('<img'));
+  assert.ok(!/\d SOL|waiting/.test(last.body));
+  w.coin([[me, 10000]], 'Third'); status = 410; await assert.rejects(go(), /Issues are turned off/);
+  assert.equal(await go({ 'INPUT_DRY-RUN': 'true' }), 0); await assert.rejects(go({ INPUT_ACCOUNTS: 'a b/c' }), /separated by commas/);
+  assert.ok(!log.join().includes('secret-token'));
+});
+test('the alert remembers a very long list within GitHub’s limit', () => {
+  const { write, known, MEMORY } = require('../watch/index.js');
+  const coins = Array.from({ length: MEMORY }, (_, i) => ({ mint: addr(), name: 'x'.repeat(60), symbol: 'Y'.repeat(60), bps: 10000 }));
+  const issue = write('octocat', coins, true);
+  assert.ok(issue.body.length < 65536, String(issue.body.length)); assert.equal(known([{ ...issue, user: { login: 'github-actions[bot]' } }], 'Octocat').size, MEMORY);
+});
+test('the alert’s file asks for no more than it needs', () => {
+  const y = core.writeWatch(0.5);
+  assert.ok(/cron: '\d+ \d+ \* \* \*'/.test(y)); assert.ok(y.includes('issues: write') && !y.includes('contents')); assert.ok(y.includes('uses: LifeboatLabs/not-my-coin@v1'));
+  assert.ok(read('action.yml').includes("main: 'watch/index.js'"));
+});
 test('the bookmark button only reads and opens this site', () => {
   const code = core.buttonCode('https://lifeboatlabs.github.io/not-my-coin/');
   assert.ok(core.bookmark().startsWith('javascript:void ')); assert.equal(decodeURIComponent(core.bookmark().slice(16)), code);

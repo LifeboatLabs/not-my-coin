@@ -72,6 +72,7 @@ with sync_playwright() as pw:
     page.click("text=Show the other 24"); page.wait_for_selector("#result tbody tr:nth-child(74)"); check("and the rest can be shown", "Showing" not in page.inner_text("#result caption") and page.locator("#result button:visible", has_text="Show the other").count() == 0); state["many"] = False
     page.click("text=Copy a link to this answer"); check("an answer's link can be copied", page.evaluate("navigator.clipboard.readText()").endswith("?q=octocat"))
     page.click("text=Write your statement >> nth=1"); page.wait_for_timeout(1000); check("the statement fills in their name and main branch", "octocat/octocat/new/trunk?filename=COIN.md" in page.get_attribute("#w-github", "href"))
+    h = page.get_attribute("#w-watch-add", "href"); check("alerts can be turned on in one step", page.is_visible("#w-watch-add") and "octocat/octocat/new/trunk?filename=.github%2Fworkflows%2Fcoin-watch.yml" in h and "issues%3A%20write" in h)
     page.click("#w-badge-copy"); badge = page.evaluate("navigator.clipboard.readText()"); check("a README badge is offered and links back", "badges/not-mine.svg" in badge and badge.endswith("?q=octocat)") and page.evaluate("document.getElementById('w-badge-img').naturalWidth") > 100); shot(page, "badge")
     page.click("#w-copy"); copied = page.evaluate("navigator.clipboard.readText()"); check("copying gives a file this page can read", "not-my-coin: 1" in copied)
     state["file"] = copied; look(MINT); t = page.inner_text("#result")
@@ -84,6 +85,7 @@ with sync_playwright() as pw:
     check("if the coin search is refused, the amount still shows", "41.7 SOL waiting" in t and "Couldn’t list the coins" in t); state["refuse"] = False
     state["none"] = True; look("octocat"); check("an empty coin search isn't taken as proof there are none", "may be hiding" in page.inner_text("#result")); state["none"] = False
     state["profile"] = False; page.fill("#w-login", "newperson"); page.wait_for_selector("text=Create your profile project")
+    check("alerts wait until there's a project to put them in", page.is_hidden("#w-watch"))
     check("without a profile project, it helps make one", page.get_attribute("#w-github", "href") == "https://github.com/new?name=newperson&visibility=public"); shot(page, "no-profile")
     state["profile"] = True; page.click("text=check again"); page.wait_for_selector("text=Add it on GitHub"); check("and carries on once it's there", "newperson/newperson/new/trunk" in page.get_attribute("#w-github", "href"))
     check("people are only asked for a star after an answer", "Star it on GitHub" in page.inner_text("#result"))

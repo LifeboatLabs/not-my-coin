@@ -8,6 +8,7 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 - `app.js`: the page. Coin names are written by strangers: always `textContent`, never `innerHTML`, and go through `clean()`.
 - `core.buttonCode()`: the "Whose coin?" bookmark. Copies already in people's bookmarks can't be updated, so `?q=` and `?which=1` must always work. It never guesses between two coins.
 - `manifest.webmanifest`: lets Android install the page and share coins to it. Not yet tried on a real phone.
+- `action.yml`, `watch/index.js`: the daily alert, a GitHub Action people use as `LifeboatLabs/not-my-coin@v1`. It runs in other people's projects: no dependencies, only `issues: write`, its token only goes to GitHub, coin names always inside code marks, and never an amount of money. After changing it or `core.js`, move the `v1` tag once the Tests workflow passes.
 - `badges/`: README badges, letters drawn as shapes. Their addresses are in people's READMEs, so never rename or remove one.
 - `config.js`: which Solana servers to use. Our helper runs at not-my-coin.lifeboatlabs.workers.dev; its key is a Cloudflare secret. Never put a key in it.
 - `worker/`: optional Cloudflare helper that hides a key. If `core.js` asks a new kind of question, update `allowed()` (a test checks). Export only the default handler, so it can be pasted into Cloudflare.

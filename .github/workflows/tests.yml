@@ -1,0 +1,21 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/unit.test.js
+      # Checks the alert against the real network. It only prints how many coins it found.
+      - uses: ./
+        with:
+          accounts: LifeboatLabs, biolend83
+          dry-run: 'true'

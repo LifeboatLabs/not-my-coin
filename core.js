@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 11;
+  const VERSION = 12;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -321,6 +321,13 @@
     return [...n].sort((a, b) => b[1] - a[1]).map(([r]) => r);
   }
 
+  // The file that turns on alerts. Each person gets a different time of day, so they don't all check at once.
+  function writeWatch(random = Math.random()) {
+    const minute = Math.floor(random * 24 * 60);
+    return ['name: Coin watch', '# Opens an issue here if someone makes a pump.fun coin that pays this account.', '# Delete this file to stop. More: https://github.com/LifeboatLabs/not-my-coin#alerts', 'on:', '  schedule:',
+      `    - cron: '${minute % 60} ${Math.floor(minute / 60)} * * *'`, '  workflow_dispatch:', 'permissions:', '  issues: write', 'jobs:', '  watch:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: LifeboatLabs/not-my-coin@v1', ''].join('\n');
+  }
+
   // A picture for a README that links to the live answer. It never says "mine": the page does that, from the file.
   function writeBadge({ login, stance = 'none' }) {
     const [file, words] = stance === 'none' ? ['not-mine', 'No coin is mine'] : ['which-coins', 'See which coins are mine'];
@@ -538,7 +545,7 @@
 
   return {
     VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, findIn, readmeLines, shorten, likelyProjects, buttonCode, bookmark, parseServer, isAddress,
-    readStatement, writeStatement, writeBadge, statementOn, readSplit, readFeeAccount, readMetadataName,
+    readStatement, writeStatement, writeBadge, writeWatch, statementOn, readSplit, readFeeAccount, readMetadataName,
     feeAccount, splitAccount, tokenAccount, metadataAccount, sha256, toBase58, fromBase58, onCurve
   };
 });
