@@ -244,6 +244,23 @@ test('a coin is found inside a shared message, and words aren’t taken for name
   assert.equal(core.findIn('see https://github.com/octocat/app today').login, 'octocat');
   for (const x of ['', null, 'hello there', 'null null null']) assert.equal(core.findIn(x), null, String(x));
 });
+test('README lines about coins are found and left alone', () => {
+  const md = '# TubeHaus\n\nA player. Get an API token first.\n\n> [!WARNING]\n> **Do not buy $TUBEHAUS.** TubeHaus has no coin or token.\n> It was made [by someone else](https://x.test) on `pump.fun`.\n\n```\nexport pump.fun coin\n```\n<p align="center">Watch <b>now</b></p>\n- item one\n- We never launched a memecoin.\n';
+  assert.deepEqual(core.readmeLines(md, [{ mint: 'x'.repeat(44), symbol: 'TUBEHAUS' }]), ['Do not buy $TUBEHAUS. TubeHaus has no coin or token. It was made by someone else on pump.fun.', 'We never launched a memecoin.']);
+  for (const ordinary of ['You need no token to use the API.', 'Set $PATH first.', 'Any access token works, never commit it.', 'Pays in the coin you choose.', '', null]) assert.deepEqual(core.readmeLines(ordinary, [{ mint: 'm'.repeat(44), symbol: 'REA' }]), [], String(ordinary));
+});
+test('a long README line is cut at a sentence and shows it', () => {
+  const t = 'This is a full sentence that goes on for a while and says one thing clearly to everybody. ' + 'Then more words follow here. '.repeat(30);
+  const s = core.shorten(t); assert.ok(s.endsWith('. …') && s.length < 430); assert.equal(core.shorten('Short.'), 'Short.');
+});
+test('README lines are shown for a coin with no file, and never change the answer', async () => {
+  const w = world(), me = core.feeAccount(583231);
+  w.put(me, feeData('583231')); const mint = w.coin([[me, 10000]], 'My App');
+  w.files['octocat/my-app/HEAD/README.md'] = 'My App has no coin. Any coin using the name on pump.fun is not ours.';
+  const r = await w.client.coin(mint);
+  assert.equal(r.payees[0].readmes[0].repo, 'octocat/my-app'); assert.equal(r.payees[0].readmes[0].lines.length, 1); assert.equal(core.verdict(r), 'silent');
+  assert.deepEqual(core.likelyProjects([{ name: 'My App', symbol: 'APP' }, { name: 'x', symbol: '$APP' }])[0], 'app');
+});
 test('the bookmark button only reads and opens this site', () => {
   const code = core.buttonCode('https://lifeboatlabs.github.io/not-my-coin/');
   assert.ok(core.bookmark().startsWith('javascript:void ')); assert.equal(decodeURIComponent(core.bookmark().slice(16)), code);

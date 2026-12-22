@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 9;
+  const VERSION = 10;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -285,6 +285,42 @@
     return lines.join('\n');
   }
 
+  // ---------- what a README already says ----------
+  // Picks out whole paragraphs about crypto coins, word for word. It never decides what they mean.
+  function readmeLines(text, coins = []) {
+    if (typeof text !== 'string') return [];
+    const plain = text.slice(0, 400000).replace(/\r/g, '').replace(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1.*$/gm, '\n\n').replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<\/?(p|div|br|h\d|li|tr|td|table|ul|ol|blockquote|details|summary)\b[^>]*>/gi, '\n\n').replace(/<[^>\n]{1,500}>/g, '');
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const names = coins.map((c) => String(c.symbol || '').replace(/^\$/, '')).filter((s) => s.length > 1);
+    const ticker = names.length ? new RegExp('\\$(' + [...new Set(names)].map(escape).join('|') + ')(?![\\w])', 'i') : null;
+    const out = [];
+    for (const part of plain.split(/\n\s*\n|\n(?=\s*(?:[-*+]|\d+\.|#{1,6})\s)/)) {
+      const t = part.split('\n').map((l) => l.replace(/^\s*(>\s*)+/, '').replace(/^\s*(?:[-*+]|\d+\.|#{1,6})\s+/, '').replace(/^\[![A-Z]+\]\s*$/, '')).join(' ')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim();
+      const about = coins.some((c) => t.includes(c.mint)) || (ticker && ticker.test(t)) || /\bmeme ?-?coins?\b/i.test(t)
+        || (/\bpump\.?fun\b/i.test(t) && /\b(coins?|tokens?)\b/i.test(t))
+        || (/\b(no|not|never|any|official)\b[^.!?]{0,40}\b(coin|token|cryptocurrency)s?\b/i.test(t) && /\b(crypto\w*|solana|coin)\b/i.test(t));
+      if (about && t.length > 12 && !out.includes(t)) out.push(t);
+    }
+    return out;
+  }
+  // Long paragraphs stop at the end of a sentence, so a cut never changes what was said without showing it.
+  function shorten(t, max = 420) {
+    if (t.length <= max) return t;
+    const end = Math.max(...['. ', '! ', '? '].map((e) => t.lastIndexOf(e, max)));
+    return (end > 80 ? t.slice(0, end + 1) : t.slice(0, max)) + ' …';
+  }
+  // A coin called "Tube Haus" is probably about a project called tube-haus or tubehaus. Most common names first.
+  function likelyProjects(coins) {
+    const n = new Map();
+    for (const c of coins) for (const raw of new Set([c.name, c.symbol])) {
+      const s = String(raw || '').toLowerCase().replace(/^\$/, '').trim();
+      for (const r of new Set([s.replace(/\s+/g, '-'), s.replace(/\s+/g, '')])) if (REPO.test(r) && !/^\.+$/.test(r)) n.set(r, (n.get(r) || 0) + 1);
+    }
+    return [...n].sort((a, b) => b[1] - a[1]).map(([r]) => r);
+  }
+
   // A picture for a README that links to the live answer. It never says "mine": the page does that, from the file.
   function writeBadge({ login, stance = 'none' }) {
     const [file, words] = stance === 'none' ? ['not-mine', 'No coin is mine'] : ['which-coins', 'See which coins are mine'];
@@ -374,6 +410,19 @@
       return null;
     }
 
+    // Looks for lines about coins in an account's own READMEs. Only ever an extra: it never fails the lookup.
+    async function readmes(login, coins, repo) {
+      const places = [...new Set([repo, login, ...likelyProjects(coins)].filter(Boolean).map((r) => r.toLowerCase()))].slice(0, 7);
+      const found = await Promise.all(places.map(async (place) => {
+        try {
+          const res = await get(`https://raw.githubusercontent.com/${login}/${encodeURIComponent(place)}/HEAD/README.md`);
+          if (!res.ok) return null;
+          return { repo: `${login}/${place}`, url: `https://github.com/${login}/${place}#readme`, lines: readmeLines(await res.text(), coins).slice(0, 2).map((t) => shorten(t)) };
+        } catch (e) { return null; }
+      }));
+      return found.filter(Boolean);
+    }
+
     async function names(mints) {
       const found = {};
       if (!mints.length) return found;
@@ -459,7 +508,8 @@
         catch (e) { return { ...p, kind: 'github', userId: f.userId, user: null, claimed, statement: undefined, says: 'unknown' }; } // GitHub is busy, but the split is still right
         if (!user) return { ...p, kind: 'gone', userId: f.userId };
         const said = await statement(user.login).catch(() => undefined);
-        return { ...p, kind: 'github', userId: f.userId, user, claimed, statement: said, says: said === undefined ? 'unknown' : statementOn(said, mint) };
+        const says = said === undefined ? 'unknown' : statementOn(said, mint);
+        return { ...p, kind: 'github', userId: f.userId, user, claimed, statement: said, says, readmes: says === 'silent' ? await readmes(user.login, [{ mint, ...named }]) : [] };
       }));
       return { kind: 'coin', mint, ...named, split: { locked: split.locked, active: split.active }, payees };
     }
@@ -469,10 +519,10 @@
       const user = await github('/users/' + encodeURIComponent(login));
       if (!user) throw new LookupError('NO_USER', `There is no GitHub account called ${login}.`);
       const said = await statement(user.login, repo);
-      return { user, repo: repo || null, paid: result.payees.some((p) => p.kind === 'github' && p.userId === user.id), statement: said, says: statementOn(said, result.mint) };
+      return { user, repo: repo || null, paid: result.payees.some((p) => p.kind === 'github' && p.userId === user.id), statement: said, says: statementOn(said, result.mint), readmes: said ? [] : await readmes(user.login, [result], repo) };
     }
 
-    return { developer, coinsPaying, describe, coin, project, statement, profileBranch, probe };
+    return { developer, coinsPaying, describe, readmes, coin, project, statement, profileBranch, probe };
   }
 
   // One answer for the whole coin. It only ever repeats what developers have said.
@@ -487,7 +537,7 @@
   }
 
   return {
-    VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, findIn, buttonCode, bookmark, parseServer, isAddress,
+    VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, findIn, readmeLines, shorten, likelyProjects, buttonCode, bookmark, parseServer, isAddress,
     readStatement, writeStatement, writeBadge, statementOn, readSplit, readFeeAccount, readMetadataName,
     feeAccount, splitAccount, tokenAccount, metadataAccount, sha256, toBase58, fromBase58, onCurve
   };

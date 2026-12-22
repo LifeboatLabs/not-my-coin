@@ -18,7 +18,7 @@ def split_paying_me():
 SPLIT_DATA = split_paying_me(); FEE_DATA = fx["feeAccounts"][0]["data"]
 MANY = json.loads(node("console.log(JSON.stringify([...Array(74)].map((_, i) => c.feeAccount(i + 1))))"))
 NASTY = "<img src=x onerror=alert(1)>\u202eevil"
-state = {"file": None, "refuse": False, "none": False, "many": False, "profile": True, "calls": []}
+state = {"readme": None, "file": None, "refuse": False, "none": False, "many": False, "profile": True, "calls": []}
 def solana(route):
     q = json.loads(route.request.post_data); m, p = q["method"], q["params"]; state["calls"].append(m)
     if m == "getMinimumBalanceForRentExemption": r = 790525
@@ -39,6 +39,7 @@ def github(route):
     known = re.search(r"/(users/octocat|user/583231)$", route.request.url, re.I)
     route.fulfill(status=200 if known else 404, json={"id": 583231, "login": "octocat", "type": "User"} if known else {}, headers={"access-control-allow-origin": "*"})
 def raw(route):
+    if route.request.url.endswith("/octocat/octocat/HEAD/README.md") and state["readme"]: return route.fulfill(body=state["readme"], headers={"access-control-allow-origin": "*"})
     ok = state["file"] and route.request.url.endswith("/octocat/octocat/HEAD/COIN.md")
     route.fulfill(status=200 if ok else 404, body=state["file"] if ok else "", headers={"access-control-allow-origin": "*"})
 def shot(page, name):
@@ -62,6 +63,10 @@ with sync_playwright() as pw:
     check("a developer sees the money and the coin", "41.7 SOL waiting" in t and MINT in t and "1 coin sends" in t)
     check("no file is never called silence", "no COIN.md file" in t and "hasn’t said" not in t)
     check("a coin name can't run code or flip text", "<img src=x" in t and "\u202e" not in t and page.locator("#result img").count() == 0)
+    check("with no README, it says so", "couldn’t find a README" in t)
+    state["readme"] = "# Hi\n\nThere is no coin for this <img src=x onerror=alert(1)> project. Do not buy one on pump.fun."; look("octocat"); check("a developer's README line is shown, as plain words", "There is no coin for this" in page.inner_text("blockquote") and page.locator("#result img").count() == 0); shot(page, "readme-dev")
+    look(MINT); t = page.inner_text("#result"); check("a coin shows it too, without changing the answer", "There is no coin for this" in t and "no COIN.md file" in t and page.get_attribute("#coin", "data-face") == "blank"); shot(page, "readme-coin")
+    state["readme"] = "# Hi\n\nJust a project."; look("octocat"); check("an ordinary README says nothing was found", "found nothing about coins" in page.inner_text("#result")); state["readme"] = None; look("octocat")
     check("the address can be shared", page.url.endswith("?q=octocat")); shot(page, "developer")
     state["many"] = True; look("octocat"); check("a long list starts with 50", "74 coins send fees to this account. Showing 50." in page.inner_text("#result") and page.locator("#result tbody tr").count() == 50); shot(page, "many-full")
     page.click("text=Show the other 24"); page.wait_for_selector("#result tbody tr:nth-child(74)"); check("and the rest can be shown", "Showing" not in page.inner_text("#result caption") and page.locator("#result button:visible", has_text="Show the other").count() == 0); state["many"] = False

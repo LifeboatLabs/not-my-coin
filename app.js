@@ -60,9 +60,20 @@
     'not-mine': ['no', 'Not mine', 'A developer says this coin is not theirs', 'If someone tells you it’s the developer’s coin, the developer disagrees.'],
     'unclear': ['blank', 'Unclear', 'The developer’s file says two different things', 'Ask them before you believe anything about this coin.'],
     'unknown': ['blank', 'Whose?', 'Couldn’t check the developer’s file', 'GitHub is busy, or this connection has used up its lookups for now. Try again in an hour.'],
-    'silent': ['blank', 'No file', 'There’s no COIN.md file about this coin', 'It sends a developer money, but that doesn’t mean they made it, back it or even know about it. They may have said something in their README or on social media, which this page doesn’t read.'],
+    'silent': ['blank', 'No file', 'There’s no COIN.md file about this coin', 'It sends a developer money, but that doesn’t mean they made it, back it or even know about it.'],
     'no-developer': ['blank', 'Nobody', 'This coin doesn’t pay a GitHub account directly', 'If it says its fees go to a developer, the blockchain doesn’t show that. Someone may be passing the money on by hand, or it may not be true.']
   };
+
+  // Their own words, shown as they are. The page never turns these into an answer.
+  function quotes(readmes) {
+    const known = (readmes || []).filter((r, i, all) => all.findIndex((x) => x.repo === r.repo) === i);
+    const said = known.filter((r) => r.lines.length);
+    if (!known.length) return p('We couldn’t find a README to check. They may have said something on social media.');
+    if (!said.length) return p('We looked in ', ...known.flatMap((r, i) => [i ? ', ' : '', link(r.url, r.repo)]), ' and found nothing about coins. They may have said something on social media.');
+    return el('div', { class: 'quotes' }, el('h3', { text: 'From their README' }),
+      said.flatMap((r) => r.lines.map((t) => el('blockquote', {}, el('p', { text: t.replace(/[\p{Cc}\p{Cf}]/gu, '') }), el('footer', {}, link(r.url, r.repo))))),
+      el('p', { class: 'hint', text: 'We only pick out the lines that mention coins. Read the whole page before you rely on it.' }));
+  }
 
   function show(...nodes) {
     const r = $('result');
@@ -109,7 +120,7 @@
       right.append(p(Object.values(s.coins).includes('mine') ? 'They say at least one coin is theirs.' : s.others ? 'They say coins using their name are not theirs.' : 'They have a file, but it doesn’t rule other coins out.'), said(s));
       if (s.others && !Object.values(s.coins).includes('mine')) face('no', 'Not mine');
     } else {
-      right.append(s === undefined ? said(s) : p('There’s no COIN.md file. They may have said something in their README or on social media, which this page doesn’t read.'),
+      right.append(s === undefined ? said(s) : p('There’s no COIN.md file.'), el('div', { id: 'readmes' }),
         p(el('a', { class: 'button', href: '#statement', text: 'Write your statement', onclick: () => { $('w-login').value = d.user.login; write(); } })));
     }
     parts.push(el('div', { class: 'split' }, left, right));
@@ -168,12 +179,18 @@
   async function lookUpDeveloper(c, q) {
     const d = await c.developer(q.login, q.repo);
     const list = drawDeveloper(d);
-    if (!d.fees) return;
+    const readmes = async (coins) => { const box = $('readmes'); if (box) box.replaceChildren(quotes(await c.readmes(d.user.login, coins, q.repo))); };
+    if (!d.fees) return readmes([]);
     const bar = el('div', {});
     list.replaceChildren(p('Finding the coins that pay this account. This can take a few seconds.'), el('div', { class: 'progress' }, bar));
-    try { drawCoins(list, d, await c.coinsPaying(d.address, (x) => { bar.style.width = Math.round(x * 100) + '%'; }), c); }
+    try {
+      const found = await c.coinsPaying(d.address, (x) => { bar.style.width = Math.round(x * 100) + '%'; });
+      drawCoins(list, d, found, c);
+      await readmes(found.coins);
+    }
     catch (e) {
       list.replaceChildren(el('h3', { text: 'Couldn’t list the coins' }), p('The amount above is right, but this Solana server won’t search for the coins themselves. ', el('a', { href: '#servers', onclick: openServers, text: 'Use a free server of your own' }), ' to see them.'), el('p', { class: 'hint', text: 'What the server said: ' + (e.detail || 'unknown') }));
+      await readmes([]);
     }
   }
 
@@ -188,6 +205,8 @@
       words.append(p(project.paid ? `It does send fees to ${name}’s owner.` : `It does not send any fees to ${name}’s owner.`), said(project.statement) || '');
     }
     const parts = [box, el('p', {}, el('strong', { text: coinName(r) }), el('span', { class: 'addr', text: ' ' + r.mint }))];
+    const verdict = core.verdict(r, project);
+    if (verdict === 'silent') parts.splice(1, 0, quotes(project ? project.readmes : r.payees.flatMap((x) => x.readmes || [])));
     if (r.payees.length) {
       parts.push(el('div', { class: 'table-box', tabindex: '0', role: 'region', 'aria-label': 'Who gets the fees' }, el('table', {},
         el('caption', { text: 'Who gets the creator fees' }),
@@ -263,6 +282,7 @@
     const d = { user: { login: 'example-developer', type: 'User' }, statement: null, fees: { waiting: 41.7, waitingUsdc: 0, claimed: 0, lastClaimed: null } };
     const list = drawDeveloper(d);
     drawCoins(list, d, { total: 2, coins: [{ mint: FAKE[0], name: 'Example Project', symbol: 'EXAMPLE', bps: 10000, locked: true }, { mint: FAKE[1], name: 'Example Inu', symbol: 'EXINU', bps: 5000, locked: false }] });
+    $('readmes').replaceChildren(quotes([{ repo: 'example-developer/example-project', url: 'https://github.com/example-developer', lines: ['Example Project has no coin or token. If you see one using our name, someone else made it.'] }]));
     finishExample();
   }
   function exampleCoin() {

@@ -17,7 +17,8 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 - No wallet connection, no sign-in, no claiming on the page. Never link to a claim page other than telling people to type pump.fun.
 - No list or ranking of developers with unclaimed fees.
 - Being paid, or claiming, is never shown as approval. Only COIN.md counts, and the most careful reading wins.
-- Never say a developer "hasn't said anything": we only read COIN.md, and some have said it in a README or on X.
+- Never say a developer "hasn't said anything": we only read COIN.md and the READMEs we can guess.
+- README lines are shown word for word with their source. Never turn them into an answer (mine or not mine), and never cut one mid-sentence without showing the cut.
 - Never call a coin safe or a good buy. Lifeboat Labs doesn't launch or promote a coin.
 
 ## Rules

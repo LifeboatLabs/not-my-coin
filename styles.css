@@ -89,6 +89,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 1rem/1.5 "Atkinson",
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
 .badge-box { border-top: 3px solid var(--ink); margin-top: 1.5rem; padding-top: 1.25rem; } .badge-box img { display: block; }
 .share { margin-top: 2rem; }
+.quotes { margin-bottom: 1.5rem; } .quotes h3 { margin-top: 1rem; }
+blockquote { margin: 0 0 1rem; padding: .9rem 1.1rem; border: 3px solid var(--ink); background: #fff6cf; max-width: 42rem; overflow-wrap: anywhere; } blockquote p { margin: 0 0 .4rem; } blockquote footer { font-size: 1rem; }
 .facts { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1.25rem 2.5rem; margin: 0 0 2rem; }
 dt { font-weight: 700; } dd { margin: 0; max-width: 42rem; }
 .server summary { cursor: pointer; font-weight: 700; } .server p { margin-top: .75rem; }
