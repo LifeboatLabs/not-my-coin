@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 12;
+  const VERSION = 13;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -325,7 +325,7 @@
   function writeWatch(random = Math.random()) {
     const minute = Math.floor(random * 24 * 60);
     return ['name: Coin watch', '# Opens an issue here if someone makes a pump.fun coin that pays this account.', '# Delete this file to stop. More: https://github.com/LifeboatLabs/not-my-coin#alerts', 'on:', '  schedule:',
-      `    - cron: '${minute % 60} ${Math.floor(minute / 60)} * * *'`, '  workflow_dispatch:', 'permissions:', '  issues: write', 'jobs:', '  watch:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: LifeboatLabs/not-my-coin@v1', ''].join('\n');
+      `    - cron: '${minute % 60} ${Math.floor(minute / 60)} * * *'`, '  workflow_dispatch:', 'permissions:', '  issues: write', 'jobs:', '  watch:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: LifeboatLabs/not-my-coin@main', ''].join('\n');
   }
 
   // A picture for a README that links to the live answer. It never says "mine": the page does that, from the file.

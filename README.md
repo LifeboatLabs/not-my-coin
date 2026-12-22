@@ -65,13 +65,14 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     steps:
-      - uses: LifeboatLabs/not-my-coin@v1
+      - uses: LifeboatLabs/not-my-coin@main
 ```
 
 GitHub checks once a day and opens an issue when there's a new coin. If a coin already pays you, the first check tells you about it. If it can't check, the run fails so that you know.
 
 - **It can only write issues.** It has no other access, uses no other code, and [all of it is here](watch/index.js).
 - **In a public project, the issues are public.** Use a private one if you'd rather keep them to yourself.
+- **Want it fixed to one version?** Replace `main` with the [commit](https://github.com/LifeboatLabs/not-my-coin/commits/main) you've read.
 - **To watch more than one name**, add `with:` and `accounts: octocat, hubot` under the last line.
 - **GitHub pauses scheduled jobs** in a public project after 60 days without activity. Turn it back on from the Actions tab.
 - **Rather use your own Solana server?** Put its address in a secret and pass it as `solana-server`.

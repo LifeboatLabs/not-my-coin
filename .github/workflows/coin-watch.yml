@@ -1,0 +1,16 @@
+name: Coin watch
+# Opens an issue here if someone makes a pump.fun coin that pays this account.
+# Delete this file to stop. More: https://github.com/LifeboatLabs/not-my-coin#alerts
+on:
+  schedule:
+    - cron: '55 7 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/coin-watch.yml']
+permissions:
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: LifeboatLabs/not-my-coin@main

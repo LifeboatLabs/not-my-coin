@@ -302,7 +302,7 @@ test('the alert remembers a very long list within GitHub’s limit', () => {
 });
 test('the alert’s file asks for no more than it needs', () => {
   const y = core.writeWatch(0.5);
-  assert.ok(/cron: '\d+ \d+ \* \* \*'/.test(y)); assert.ok(y.includes('issues: write') && !y.includes('contents')); assert.ok(y.includes('uses: LifeboatLabs/not-my-coin@v1'));
+  assert.ok(/cron: '\d+ \d+ \* \* \*'/.test(y)); assert.ok(y.includes('issues: write') && !y.includes('contents')); assert.ok(y.includes('uses: LifeboatLabs/not-my-coin@main'));
   assert.ok(read('action.yml').includes("main: 'watch/index.js'"));
 });
 test('the bookmark button only reads and opens this site', () => {
