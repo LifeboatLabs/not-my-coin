@@ -15,6 +15,7 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 - No wallet connection, no sign-in, no claiming on the page. Never link to a claim page other than telling people to type pump.fun.
 - No list or ranking of developers with unclaimed fees.
 - Being paid, or claiming, is never shown as approval. Only COIN.md counts, and the most careful reading wins.
+- Never say a developer "hasn't said anything": we only read COIN.md, and some have said it in a README or on X.
 - Never call a coin safe or a good buy. Lifeboat Labs doesn't launch or promote a coin.
 
 ## Rules
@@ -28,6 +29,7 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 
 ## Checked on the real network
 - 22 December 2026: the full coin list works on the live site through the helper (74 coins for one account).
+- 22 December 2026: an amount matched solscan.io (366 SOL here, 365.685 there).
 - Automatic tests use pretend servers.
 
 ## Commits

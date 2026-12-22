@@ -52,7 +52,7 @@
     'not-mine': { text: 'The developer says it’s not theirs', tone: 'no' },
     'unclear': { text: 'The developer’s file says two different things', tone: '' },
     'unknown': { text: 'Couldn’t check their file just now', tone: '' },
-    'silent': { text: 'The developer hasn’t said anything', tone: '' }
+    'silent': { text: 'Nothing in a COIN.md file', tone: '' }
   };
   const VERDICT = {
     'mine': ['yes', 'Theirs', 'The developer says this coin is theirs', 'That’s their word, in a file only they can put on GitHub. It doesn’t mean the coin is a good buy.'],
@@ -60,7 +60,7 @@
     'not-mine': ['no', 'Not mine', 'A developer says this coin is not theirs', 'If someone tells you it’s the developer’s coin, the developer disagrees.'],
     'unclear': ['blank', 'Unclear', 'The developer’s file says two different things', 'Ask them before you believe anything about this coin.'],
     'unknown': ['blank', 'Whose?', 'Couldn’t check the developer’s file', 'GitHub didn’t answer. Try again in a minute.'],
-    'silent': ['blank', 'Silent', 'The developer hasn’t said anything about this coin', 'It sends them money, but that doesn’t mean they made it, back it or even know about it.'],
+    'silent': ['blank', 'No file', 'There’s no COIN.md file about this coin', 'It sends a developer money, but that doesn’t mean they made it, back it or even know about it. They may have said something in their README or on social media, which this page doesn’t read.'],
     'no-developer': ['blank', 'Nobody', 'This coin doesn’t pay a GitHub account directly', 'If it says its fees go to a developer, the blockchain doesn’t show that. Someone may be passing the money on by hand, or it may not be true.']
   };
 
@@ -104,12 +104,12 @@
     }
     const right = el('div', {});
     const s = d.statement;
-    right.append(el('h3', { text: 'What they’ve said' }));
+    right.append(el('h3', { text: 'Their COIN.md' }));
     if (s) {
       right.append(p(Object.values(s.coins).includes('mine') ? 'They say at least one coin is theirs.' : s.others ? 'They say coins using their name are not theirs.' : 'They have a file, but it doesn’t rule other coins out.'), said(s));
       if (s.others && !Object.values(s.coins).includes('mine')) face('no', 'Not mine');
     } else {
-      right.append(s === undefined ? said(s) : p('Nothing yet. There’s no COIN.md file.'),
+      right.append(s === undefined ? said(s) : p('There’s no COIN.md file. They may have said something in their README or on social media, which this page doesn’t read.'),
         p(el('a', { class: 'button', href: '#statement', text: 'Write your statement', onclick: () => { $('w-login').value = d.user.login; write(); } })));
     }
     parts.push(el('div', { class: 'split' }, left, right));
@@ -159,7 +159,7 @@
     list.replaceChildren(
       el('div', { class: 'table-box', tabindex: '0', role: 'region', 'aria-label': 'Coins that pay this account' }, el('table', {},
         caption,
-        el('thead', {}, el('tr', {}, el('th', { text: 'Coin' }), el('th', { class: 'num', text: 'Their share' }), el('th', { text: 'The split' }), el('th', { text: 'What they’ve said' }))),
+        el('thead', {}, el('tr', {}, el('th', { text: 'Coin' }), el('th', { class: 'num', text: 'Their share' }), el('th', { text: 'The split' }), el('th', { text: 'Their COIN.md' }))),
         body)),
       ...(waiting.length ? [more, problem] : []),
       p('Being listed here doesn’t mean the developer made or approved a coin. More fees can be waiting inside a coin until someone shares them out.'));
@@ -191,7 +191,7 @@
     if (r.payees.length) {
       parts.push(el('div', { class: 'table-box', tabindex: '0', role: 'region', 'aria-label': 'Who gets the fees' }, el('table', {},
         el('caption', { text: 'Who gets the creator fees' }),
-        el('thead', {}, el('tr', {}, el('th', { text: 'Paid to' }), el('th', { class: 'num', text: 'Share' }), el('th', { text: 'What they’ve said' }))),
+        el('thead', {}, el('tr', {}, el('th', { text: 'Paid to' }), el('th', { class: 'num', text: 'Share' }), el('th', { text: 'Their COIN.md' }))),
         el('tbody', {}, r.payees.map((x) => {
           if (x.kind !== 'github') return el('tr', {}, el('td', { text: x.kind === 'wallet' ? 'A wallet, ' + short(x.address) : x.kind === 'gone' ? 'A GitHub account that no longer exists' : 'A GitHub account typed in wrong, so nobody can claim it' }), el('td', { class: 'num', text: share(x.bps) }), el('td', { text: 'Unknown who this is' }));
           const s = SAYS[x.says];

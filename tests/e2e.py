@@ -60,6 +60,7 @@ with sync_playwright() as pw:
     page.click("#lookup button"); check("an empty search says what to type", "octocat" in page.inner_text("#q-error"))
     look("octocat"); t = page.inner_text("#result")
     check("a developer sees the money and the coin", "41.7 SOL waiting" in t and MINT in t and "1 coin sends" in t)
+    check("no file is never called silence", "no COIN.md file" in t and "hasn’t said" not in t)
     check("a coin name can't run code or flip text", "<img src=x" in t and "\u202e" not in t and page.locator("#result img").count() == 0)
     check("the address can be shared", page.url.endswith("?q=octocat")); shot(page, "developer")
     state["many"] = True; look("octocat"); check("a long list starts with 50", "74 coins send fees to this account. Showing 50." in page.inner_text("#result") and page.locator("#result tbody tr").count() == 50); shot(page, "many-full")
