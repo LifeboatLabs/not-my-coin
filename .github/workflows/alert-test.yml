@@ -1,0 +1,25 @@
+name: Alert test
+on: { push: { branches: [alert-test] } }
+permissions: { contents: read, issues: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { T: '${{ github.token }}' }
+        run: |
+          cat > /tmp/t.js <<'J'
+          const { known } = require(process.env.GITHUB_WORKSPACE + '/watch/index.js');
+          const api = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + '/issues';
+          const h = { authorization: 'Bearer ' + process.env.T, accept: 'application/vnd.github+json', 'content-type': 'application/json', 'user-agent': 't' };
+          (async () => {
+            const a = 'So1ExampLeCoinAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+            const made = await fetch(api, { method: 'POST', headers: h, body: JSON.stringify({ title: 'Test: checking that alerts can open an issue', body: 'An automatic test of the alerts feature. Nothing to do, and no coin is involved.\n\n<!-- not-my-coin-watch test-account ' + a + ' -->', assignees: ['LifeboatLabs'] }) });
+            const i = await made.json(); console.log('opened', made.status, i.number, i.user && i.user.login, (i.assignees || []).map((x) => x.login));
+            let ok = false;
+            for (let n = 0; n < 6 && !ok; n++) { await new Promise((r) => setTimeout(r, 4000)); const l = await fetch(api + '?state=all&creator=' + encodeURIComponent('github-actions[bot]') + '&per_page=100&page=1', { headers: h }); const list = await l.json(); ok = l.ok && known(list, 'test-account').has(a); console.log('listed', l.status, list.length, 'remembered:', ok); }
+            const c = await fetch(api + '/' + i.number, { method: 'PATCH', headers: h, body: JSON.stringify({ state: 'closed' }) }); console.log('closed', c.status);
+            if (!ok) process.exit(1);
+          })();
+          J
+          node /tmp/t.js
