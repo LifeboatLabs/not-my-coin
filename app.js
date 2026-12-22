@@ -61,6 +61,7 @@
     'unclear': ['blank', 'Unclear', 'The developer’s file says two different things', 'Ask them before you believe anything about this coin.'],
     'unknown': ['blank', 'Whose?', 'Couldn’t check the developer’s file', 'GitHub is busy, or this connection has used up its lookups for now. Try again in an hour.'],
     'silent': ['blank', 'No file', 'There’s no COIN.md file about this coin', 'It sends a developer money, but that doesn’t mean they made it, back it or even know about it.'],
+    'quoted': ['blank', 'Read this', 'The developer’s README mentions coins', 'Here are their words. There’s no COIN.md file, so we can’t sum it up for you.'],
     'no-developer': ['blank', 'Nobody', 'This coin doesn’t pay a GitHub account directly', 'If it says its fees go to a developer, the blockchain doesn’t show that. Someone may be passing the money on by hand, or it may not be true.']
   };
 
@@ -196,7 +197,10 @@
 
   // ---------- a coin ----------
   function drawCoin(c, r, project) {
-    const [f, word, title, text] = VERDICT[core.verdict(r, project)];
+    const verdict = core.verdict(r, project);
+    const readmes = project ? project.readmes : r.payees.flatMap((x) => x.readmes || []);
+    const quoted = verdict === 'silent' && (readmes || []).some((x) => x.lines.length);
+    const [f, word, title, text] = VERDICT[quoted ? 'quoted' : verdict];
     face(f, word);
     const words = el('div', {}, el('h2', { text: title }), p(text));
     const box = el('div', { class: 'verdict' }, badge(f, word), words);
@@ -205,8 +209,7 @@
       words.append(p(project.paid ? `It does send fees to ${name}’s owner.` : `It does not send any fees to ${name}’s owner.`), said(project.statement) || '');
     }
     const parts = [box, el('p', {}, el('strong', { text: coinName(r) }), el('span', { class: 'addr', text: ' ' + r.mint }))];
-    const verdict = core.verdict(r, project);
-    if (verdict === 'silent') parts.splice(1, 0, quotes(project ? project.readmes : r.payees.flatMap((x) => x.readmes || [])));
+    if (verdict === 'silent') parts.splice(1, 0, quotes(readmes));
     if (r.payees.length) {
       parts.push(el('div', { class: 'table-box', tabindex: '0', role: 'region', 'aria-label': 'Who gets the fees' }, el('table', {},
         el('caption', { text: 'Who gets the creator fees' }),
