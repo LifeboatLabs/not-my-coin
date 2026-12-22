@@ -16,18 +16,20 @@ import base64
 def split_paying_me():
     raw = bytearray(base64.b64decode(fx["splits"][0]["data"])); raw[80:112] = bytes(json.loads(node(f"console.log(JSON.stringify([...c.fromBase58('{ME}')]))"))); return base64.b64encode(raw).decode()
 SPLIT_DATA = split_paying_me(); FEE_DATA = fx["feeAccounts"][0]["data"]
+MANY = json.loads(node("console.log(JSON.stringify([...Array(74)].map((_, i) => c.feeAccount(i + 1))))"))
 NASTY = "<img src=x onerror=alert(1)>\u202eevil"
-state = {"file": None, "refuse": False, "none": False, "profile": True, "calls": []}
+state = {"file": None, "refuse": False, "none": False, "many": False, "profile": True, "calls": []}
 def solana(route):
     q = json.loads(route.request.post_data); m, p = q["method"], q["params"]; state["calls"].append(m)
     if m == "getMinimumBalanceForRentExemption": r = 790525
     elif m == "getProgramAccounts":
         if state["refuse"]: return route.fulfill(status=403, body="{}")
+        if state["many"]: r = [{"pubkey": k} for k in MANY] if p[1]["filters"][1]["memcmp"]["offset"] == 80 else []; return route.fulfill(json={"jsonrpc": "2.0", "id": 1, "result": r}, headers={"access-control-allow-origin": "*"})
         r = [{"pubkey": SPLIT}] if not state["none"] and p[1]["filters"][1]["memcmp"]["offset"] == 80 else []
     else:
         def one(a):
             if a == ME: return {"lamports": 41700790525, "owner": FEES, "data": [FEE_DATA, "base64"]}
-            if a == SPLIT: return {"lamports": 1, "owner": FEES, "data": [SPLIT_DATA, "base64"]}
+            if a == SPLIT or a in MANY: return {"lamports": 1, "owner": FEES, "data": [SPLIT_DATA, "base64"]}
             if a == MINT: return {"lamports": 1, "owner": "T", "data": {"parsed": {"info": {"extensions": [{"extension": "tokenMetadata", "state": {"name": NASTY, "symbol": "BAD"}}]}}} if p[1]["encoding"] == "jsonParsed" else ["AA==", "base64"]}
         r = {"value": [one(a) for a in p[0]]}
     route.fulfill(json={"jsonrpc": "2.0", "id": 1, "result": r}, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
@@ -60,11 +62,17 @@ with sync_playwright() as pw:
     check("a developer sees the money and the coin", "41.7 SOL waiting" in t and MINT in t and "1 coin sends" in t)
     check("a coin name can't run code or flip text", "<img src=x" in t and "\u202e" not in t and page.locator("#result img").count() == 0)
     check("the address can be shared", page.url.endswith("?q=octocat")); shot(page, "developer")
+    state["many"] = True; look("octocat"); check("a long list starts with 50", "74 coins send fees to this account. Showing 50." in page.inner_text("#result") and page.locator("#result tbody tr").count() == 50); shot(page, "many-full")
+    page.click("text=Show the other 24"); page.wait_for_selector("#result tbody tr:nth-child(74)"); check("and the rest can be shown", "Showing" not in page.inner_text("#result caption") and page.locator("#result button:visible", has_text="Show the other").count() == 0); state["many"] = False
+    page.click("text=Copy a link to this answer"); check("an answer's link can be copied", page.evaluate("navigator.clipboard.readText()").endswith("?q=octocat"))
     page.click("text=Write your statement >> nth=1"); page.wait_for_timeout(1000); check("the statement fills in their name and main branch", "octocat/octocat/new/trunk?filename=COIN.md" in page.get_attribute("#w-github", "href"))
+    page.click("#w-badge-copy"); badge = page.evaluate("navigator.clipboard.readText()"); check("a README badge is offered and links back", "badges/not-mine.svg" in badge and badge.endswith("?q=octocat)") and page.evaluate("document.getElementById('w-badge-img').naturalWidth") > 100); shot(page, "badge")
     page.click("#w-copy"); copied = page.evaluate("navigator.clipboard.readText()"); check("copying gives a file this page can read", "not-my-coin: 1" in copied)
     state["file"] = copied; look(MINT); t = page.inner_text("#result")
     check("the coin now says it's not theirs", "not theirs" in t and page.get_attribute("#coin", "data-face") == "no"); check("the small coin is drawn at full size", page.locator(".coin.small .coin-face").bounding_box()["width"] > 110); shot(page, "coin-no")
-    page.fill("#claim", "octocat/app"); page.click("text=Check the project"); page.wait_for_selector("text=It does send fees"); check("a claimed project can be checked", True)
+    page.fill("#claim", "octocat/app"); page.click("text=Check the project"); page.wait_for_selector("text=It does send fees"); check("a claimed project can be checked, and shared", page.url.endswith(f"?q={MINT}&for=octocat%2Fapp"))
+    page.goto(page.url); page.wait_for_selector("text=It does send fees"); check("a shared project check opens on its own", True)
+    page.goto(f"{URL}?q={MINT}&for=nobody-here"); page.wait_for_selector("text=Star it on GitHub"); check("a wrong project in a link still shows the coin", "for=" not in page.url and "not theirs" in page.inner_text("#result"))
     state["file"] = f"not-my-coin: 1\nCoin: {MINT} mine"; look(MINT); check("a developer can say a coin is theirs", page.get_attribute("#coin", "data-face") == "yes" and "good buy" in page.inner_text("#result"))
     state["file"] = None; state["refuse"] = True; look("octocat"); t = page.inner_text("#result")
     check("if the coin search is refused, the amount still shows", "41.7 SOL waiting" in t and "Couldn’t list the coins" in t); state["refuse"] = False

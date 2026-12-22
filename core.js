@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 5;
+  const VERSION = 6;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -20,7 +20,8 @@
   const SOCIAL = [139, 96, 53, 17, 42, 169, 206, 150];
   const SOCIAL_SIZE = 179;
   const MAX_PAYEES = 10;
-  const LIST_LIMIT = 50;
+  const LIST_LIMIT = 50; // coins shown straight away; the rest come when asked for
+  const SITE = 'https://lifeboatlabs.github.io/not-my-coin/';
 
   class LookupError extends Error {
     constructor(code, message, detail) { super(message); this.name = 'LookupError'; this.code = code; this.detail = detail || ''; }
@@ -254,6 +255,12 @@
     return lines.join('\n');
   }
 
+  // A picture for a README that links to the live answer. It never says "mine": the page does that, from the file.
+  function writeBadge({ login, stance = 'none' }) {
+    const [file, words] = stance === 'none' ? ['not-mine', 'No coin is mine'] : ['which-coins', 'See which coins are mine'];
+    return `[![${words}](${SITE}badges/${file}.svg)](${SITE}?q=${login})`;
+  }
+
   // ---------- talking to Solana and GitHub ----------
   function client({ rpc, fetch: fetchFn, timeoutMs = 25000 }) {
     const doFetch = fetchFn || ((...a) => fetch(...a));
@@ -390,17 +397,18 @@
         if (onStep) onStep((i + 2) / MAX_PAYEES);
       }
       const keys = [...at.keys()].sort();
-      const shown = keys.slice(0, LIST_LIMIT);
-      const raw = shown.length ? await accounts(shown, { encoding: 'base64', dataSlice: { offset: 0, length: 420 } }) : [];
+      return { total: keys.length, coins: await describe(address, keys.slice(0, LIST_LIMIT)), rest: keys.slice(LIST_LIMIT) };
+    }
+
+    // The coin, share and lock behind each fee record.
+    async function describe(address, keys) {
+      const raw = keys.length ? await accounts(keys, { encoding: 'base64', dataSlice: { offset: 0, length: 420 } }) : [];
       const splits = raw.map((a) => (ownedByFees(a) ? readSplit(bytesOf(a)) : null)).filter(Boolean);
       const named = await names(splits.map((s) => s.mint));
-      return {
-        total: keys.length,
-        coins: splits.map((s) => ({
-          mint: s.mint, locked: s.locked, active: s.active, ...(named[s.mint] || { name: '', symbol: '' }),
-          bps: s.payees.filter((p) => p.address === address).reduce((n, p) => n + p.bps, 0)
-        }))
-      };
+      return splits.map((s) => ({
+        mint: s.mint, locked: s.locked, active: s.active, ...(named[s.mint] || { name: '', symbol: '' }),
+        bps: s.payees.filter((p) => p.address === address).reduce((n, p) => n + p.bps, 0)
+      }));
     }
 
     async function coin(mint) {
@@ -431,7 +439,7 @@
       return { user, repo: repo || null, paid: result.payees.some((p) => p.kind === 'github' && p.user.id === user.id), statement: said, says: statementOn(said, result.mint) };
     }
 
-    return { developer, coinsPaying, coin, project, statement, profileBranch, probe };
+    return { developer, coinsPaying, describe, coin, project, statement, profileBranch, probe };
   }
 
   // One answer for the whole coin. It only ever repeats what developers have said.
@@ -447,7 +455,7 @@
 
   return {
     VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, parseServer, isAddress,
-    readStatement, writeStatement, statementOn, readSplit, readFeeAccount, readMetadataName,
+    readStatement, writeStatement, writeBadge, statementOn, readSplit, readFeeAccount, readMetadataName,
     feeAccount, splitAccount, tokenAccount, metadataAccount, sha256, toBase58, fromBase58, onCurve
   };
 });

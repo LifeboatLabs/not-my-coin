@@ -214,6 +214,23 @@ test('the helper only passes on this site’s questions', async () => {
     assert.ok(!(await (await ask(seen[0])).text()).includes('SECRET'));
   } finally { globalThis.fetch = real; }
 });
+test('a long list comes in parts, with nothing lost', async () => {
+  const w = world(), me = core.feeAccount(583231), mints = [];
+  w.put(me, feeData('583231'));
+  for (let i = 0; i < 74; i++) mints.push(w.coin([[me, 10000]], 'Coin ' + i));
+  const found = await w.client.coinsPaying(me);
+  assert.equal(found.total, 74); assert.equal(found.coins.length, core.LIST_LIMIT); assert.equal(found.rest.length, 74 - core.LIST_LIMIT);
+  const rest = await w.client.describe(me, found.rest);
+  assert.deepEqual([...found.coins, ...rest].map((c) => c.mint).sort(), [...mints].sort());
+});
+test('the badge links back, names a picture that exists, and never claims a coin', () => {
+  for (const stance of ['none', 'known', 'mine']) {
+    const b = core.writeBadge({ login: 'octocat', stance }), file = b.match(/badges\/[\w-]+\.svg/)[0];
+    assert.ok(b.endsWith('(https://lifeboatlabs.github.io/not-my-coin/?q=octocat)'));
+    assert.ok(read(file).startsWith('<svg'));
+    if (stance !== 'none') assert.ok(!b.includes('not-mine'));
+  }
+});
 test('the page can’t ask for a wallet, and versions match', () => {
   const all = read('index.html') + read('app.js') + read('core.js');
   for (const bad of ['window.solana', 'signTransaction', 'sendTransaction', 'wallet-adapter', 'innerHTML', 'eval(']) assert.ok(!all.includes(bad), bad);

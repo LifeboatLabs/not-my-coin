@@ -6,6 +6,7 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 ## Files
 - `core.js`: addresses, account layouts, the COIN.md format and the lookups. No page code; unit tests load it in Node.
 - `app.js`: the page. Coin names are written by strangers: always `textContent`, never `innerHTML`, and go through `clean()`.
+- `badges/`: README badges, letters drawn as shapes. Their addresses are in people's READMEs, so never rename or remove one.
 - `config.js`: which Solana servers to use. Our helper runs at not-my-coin.lifeboatlabs.workers.dev; its key is a Cloudflare secret. Never put a key in it.
 - `worker/`: optional Cloudflare helper that hides a key. If `core.js` asks a new kind of question, update `allowed()` (a test checks). Export only the default handler, so it can be pasted into Cloudflare.
 - `tests/fixtures.json`: made with pump.fun's official SDK 4.3.2 and IDL.
@@ -26,7 +27,8 @@ coins are theirs. Meant for https://lifeboatlabs.github.io/not-my-coin/ (GitHub 
 - The 25 September 2026 count from payblame, used in `index.html` and `README.md`.
 
 ## Checked on the real network
-- 21 December 2026: account lookups and the amount waiting work from Chrome. The coin list needs a server that allows `getProgramAccounts`; still to confirm with Helius. Coin checks work on the live site (tested with a real coin). Automatic tests use pretend servers.
+- 22 December 2026: the full coin list works on the live site through the helper (74 coins for one account).
+- Automatic tests use pretend servers.
 
 ## Commits
 Author commits as `LifeboatLabs <361480394+LifeboatLabs@users.noreply.github.com>`.

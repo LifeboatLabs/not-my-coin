@@ -119,26 +119,49 @@
     return list;
   }
 
-  function drawCoins(list, d, found) {
+  const MORE = 200;
+  function drawCoins(list, d, found, c) {
     if (!found.total) {
       // The fee account exists, so some coin set it up. Free servers sometimes answer "none" instead of refusing.
       list.replaceChildren(el('h3', { text: 'Couldn’t find the coins' }), p('Someone has set up fees for this account, but this Solana server didn’t show any coins. It may be hiding them. To be sure, ', el('a', { href: '#servers', onclick: openServers, text: 'use a different Solana server' }), '.'));
       return;
     }
-    const rows = found.coins.map((c) => {
-      const s = SAYS[d.statement === undefined ? 'unknown' : core.statementOn(d.statement, c.mint)];
+    const row = (x) => {
+      const s = SAYS[d.statement === undefined ? 'unknown' : core.statementOn(d.statement, x.mint)];
       return el('tr', {},
-        el('td', {}, coinName(c), el('div', { class: 'addr', text: c.mint })),
-        el('td', { class: 'num', text: share(c.bps) }),
-        el('td', { text: c.locked ? 'Locked' : 'Can be changed' }),
+        el('td', {}, coinName(x), el('div', { class: 'addr', text: x.mint })),
+        el('td', { class: 'num', text: share(x.bps) }),
+        el('td', { text: x.locked ? 'Locked' : 'Can be changed' }),
         el('td', { class: s.tone ? 'said-' + s.tone : '', text: s.text }));
-    });
-    const n = found.total.toLocaleString('en-GB');
+    };
+    const body = el('tbody', {}, found.coins.map(row));
+    const waiting = [...(found.rest || [])];
+    const title = () => (found.total === 1 ? '1 coin sends fees to this account' : `${found.total.toLocaleString('en-GB')} coins send fees to this account` + (waiting.length ? `. Showing ${(found.total - waiting.length).toLocaleString('en-GB')}.` : ''));
+    const caption = el('caption', { text: title() });
+    const label = () => (waiting.length > MORE ? `Show ${MORE} more` : `Show the other ${waiting.length}`);
+    const problem = el('p', { class: 'field-error', role: 'alert' });
+    const more = el('button', { type: 'button', class: 'button quiet', text: label(), onclick: async () => {
+      more.disabled = true;
+      more.textContent = 'Finding them';
+      problem.textContent = '';
+      try {
+        const next = await c.describe(d.address, waiting.slice(0, MORE));
+        waiting.splice(0, MORE);
+        const added = next.map(row);
+        body.append(...added);
+        caption.textContent = title();
+        if (added[0]) { added[0].tabIndex = -1; added[0].focus({ preventScroll: true }); }
+      } catch (e) { problem.textContent = 'The Solana server didn’t answer. Try again in a minute.'; }
+      more.disabled = false;
+      more.textContent = label();
+      more.hidden = !waiting.length;
+    } });
     list.replaceChildren(
       el('div', { class: 'table-box', tabindex: '0', role: 'region', 'aria-label': 'Coins that pay this account' }, el('table', {},
-        el('caption', { text: found.total === 1 ? '1 coin sends fees to this account' : `${n} coins send fees to this account` + (found.total > rows.length ? `. Showing ${rows.length}.` : '') }),
+        caption,
         el('thead', {}, el('tr', {}, el('th', { text: 'Coin' }), el('th', { class: 'num', text: 'Their share' }), el('th', { text: 'The split' }), el('th', { text: 'What they’ve said' }))),
-        el('tbody', {}, rows))),
+        body)),
+      ...(waiting.length ? [more, problem] : []),
       p('Being listed here doesn’t mean the developer made or approved a coin. More fees can be waiting inside a coin until someone shares them out.'));
   }
 
@@ -148,7 +171,7 @@
     if (!d.fees) return;
     const bar = el('div', {});
     list.replaceChildren(p('Finding the coins that pay this account. This can take a few seconds.'), el('div', { class: 'progress' }, bar));
-    try { drawCoins(list, d, await c.coinsPaying(d.address, (x) => { bar.style.width = Math.round(x * 100) + '%'; })); }
+    try { drawCoins(list, d, await c.coinsPaying(d.address, (x) => { bar.style.width = Math.round(x * 100) + '%'; }), c); }
     catch (e) {
       list.replaceChildren(el('h3', { text: 'Couldn’t list the coins' }), p('The amount above is right, but this Solana server won’t search for the coins themselves. ', el('a', { href: '#servers', onclick: openServers, text: 'Use a free server of your own' }), ' to see them.'), el('p', { class: 'hint', text: 'What the server said: ' + (e.detail || 'unknown') }));
     }
@@ -187,7 +210,12 @@
       if (!q || q.kind !== 'dev') { problem.textContent = 'Type a project like owner/name, or paste its GitHub link.'; return; }
       if (!c) { problem.textContent = 'This is only an example. Look up a real coin to check its project.'; return; }
       problem.textContent = '';
-      try { drawCoin(c, r, await c.project(r, q.login, q.repo)); $('result').focus({ preventScroll: true }); }
+      try {
+        drawCoin(c, r, await c.project(r, q.login, q.repo));
+        remember(r.mint, nameOf(q));
+        thanks();
+        $('result').focus({ preventScroll: true });
+      }
       catch (err) { problem.textContent = err instanceof core.LookupError ? err.message : 'Something went wrong. Try again.'; }
     });
     parts.push(form);
@@ -195,8 +223,13 @@
   }
 
   // ---------- looking up ----------
+  const nameOf = (q) => (q.kind === 'coin' ? q.mint : q.login + (q.repo ? '/' + q.repo : ''));
+  // Keeps the page's address pointing at the answer on screen, so it can be shared.
+  function remember(q, project) {
+    history.replaceState(null, '', '?' + new URLSearchParams(project ? { q, for: project } : { q }));
+  }
   let running = 0;
-  async function lookUp(raw) {
+  async function lookUp(raw, project) {
     const q = core.parseQuery(raw);
     $('q-error').textContent = q ? '' : 'Type a GitHub name like octocat, or paste a coin’s full address.';
     if (!q) { $('q').focus(); return; }
@@ -209,9 +242,15 @@
     try {
       const c = newClient();
       if (q.kind === 'dev') await lookUpDeveloper(c, q);
-      else drawCoin(c, await c.coin(q.mint));
+      else {
+        const r = await c.coin(q.mint);
+        const f = core.parseQuery(project);
+        const checked = f && f.kind === 'dev' ? await c.project(r, f.login, f.repo).catch(() => null) : null;
+        drawCoin(c, r, checked);
+        if (!checked) project = null;
+      }
+      if (me === running) remember(nameOf(q), q.kind === 'coin' && project);
       thanks();
-      if (me === running) history.replaceState(null, '', '?q=' + encodeURIComponent(q.kind === 'coin' ? q.mint : q.login + (q.repo ? '/' + q.repo : '')));
     } catch (e) { error(e); }
     finally { button.disabled = false; $('result').focus({ preventScroll: true }); $('result').scrollIntoView({ block: 'start' }); }
   }
@@ -233,7 +272,9 @@
   }
   // Asked once there's a real answer on screen, never before.
   function thanks() {
-    $('result').append(el('p', { class: 'thanks' }, 'Was this useful? ', link('https://github.com/LifeboatLabs/not-my-coin', 'Star it on GitHub'), ' so other developers find it.'));
+    const copy = el('button', { type: 'button', class: 'button quiet', text: 'Copy a link to this answer' });
+    copy.addEventListener('click', () => copyText(copy, location.href, 'Link copied'));
+    $('result').append(el('div', { class: 'share' }, copy), el('p', { class: 'thanks' }, 'Was this useful? ', link('https://github.com/LifeboatLabs/not-my-coin', 'Star it on GitHub'), ' so other developers find it.'));
   }
   function finishExample() {
     $('q-error').textContent = '';
@@ -249,6 +290,13 @@
   function checkProfile(login) {
     clearTimeout(typing);
     typing = setTimeout(async () => { profiles.set(login, await newClient().profileBranch(login)); write(); }, 600);
+  }
+  let badgeText = '';
+  async function copyText(button, text, done) {
+    const before = button.dataset.label || (button.dataset.label = button.textContent);
+    try { await navigator.clipboard.writeText(text); button.textContent = done; }
+    catch (e) { button.textContent = 'Your browser blocked copying'; }
+    setTimeout(() => { button.textContent = before; }, 2500);
   }
   const picked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   function write() {
@@ -274,6 +322,10 @@
         : `https://github.com/${login}/${login}/new/${profiles.get(login) || 'main'}?filename=${core.FILE}&value=${encodeURIComponent(text)}`;
       a.target = '_blank';
     }
+    $('w-badge').hidden = !ready;
+    $('w-badge-img').src = stance === 'none' ? 'badges/not-mine.svg' : 'badges/which-coins.svg';
+    $('w-badge-img').alt = stance === 'none' ? 'No coin is mine' : 'See which coins are mine';
+    badgeText = ready ? core.writeBadge({ login, stance }) : '';
     const again = el('button', { type: 'button', class: 'linkish', text: 'check again', onclick: () => { profiles.delete(login); write(); } });
     $('w-hint').replaceChildren(...(!ready ? [login ? 'Add the coin’s address to finish.' : 'Type your GitHub name to finish.']
       : checking ? ['Checking your GitHub account.']
@@ -293,6 +345,7 @@
     catch (e) { getSelection().selectAllChildren($('w-out')); b.textContent = 'Selected: now press copy'; }
     setTimeout(() => { b.textContent = 'Copy the text'; }, 2500);
   });
+  $('w-badge-copy').addEventListener('click', () => copyText($('w-badge-copy'), badgeText, 'Copied'));
   $('server-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const note = $('server-note'), button = $('server-form').querySelector('button');
@@ -321,6 +374,6 @@
     if ($('server').value) $('server-note').textContent = 'Lookups are using this server.';
   } catch (e) { /* storage can be off */ }
   write();
-  const q = new URLSearchParams(location.search).get('q');
-  if (q) { $('q').value = q; lookUp(q); }
+  const asked = new URLSearchParams(location.search);
+  if (asked.get('q')) { $('q').value = asked.get('q'); lookUp(asked.get('q'), asked.get('for')); }
 })();

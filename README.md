@@ -13,7 +13,7 @@ On 25 September 2026, [payblame](https://github.com/lkristof55/payblame) counted
 ## What it does
 
 - **Type a GitHub name** to see the fees waiting for that account and the coins that send them.
-- **Paste a coin's address** to see who gets its fees and what those developers have said. You can also check the project it says it's for.
+- **Paste a coin's address** to see who gets its fees and what those developers have said. You can also check the project it says it's for. Every answer has its own link to share.
 - **Write your statement**: one small file, COIN.md, that says which coins are yours, if any.
 
 ## The file
@@ -42,6 +42,12 @@ Coin: <the coin's address> known
 | `Fees:` | `claiming`, `not claiming` or `undecided` |
 
 You can write anything else you like around those lines. Anyone is welcome to read these files in their own tools.
+
+## The badge
+
+[![No coin is mine](https://lifeboatlabs.github.io/not-my-coin/badges/not-mine.svg)](https://lifeboatlabs.github.io/not-my-coin/)
+
+Once your file is up, the page gives you a badge for your README. It links to your result, so anyone can check your file and see the coins using your name. The badge is only a picture: the file is what counts.
 
 ## What it can't tell you
 
