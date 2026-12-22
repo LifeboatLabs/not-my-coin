@@ -4,6 +4,10 @@
 
 **[Open Not My Coin](https://lifeboatlabs.github.io/not-my-coin/)**
 
+[![No coin is mine](https://lifeboatlabs.github.io/not-my-coin/badges/not-mine.svg)](https://lifeboatlabs.github.io/not-my-coin/?q=LifeboatLabs/not-my-coin)
+
+That's our own badge. Lifeboat Labs hasn't made or approved any coin, and [our file](COIN.md) says so.
+
 ![Not My Coin showing a made-up developer with two coins and fees waiting, then a coin the developer says is not theirs](demo.gif)
 
 Since February 2026, pump.fun has let anyone send a coin's trading fees to any GitHub account. The developer doesn't have to agree, or even know. Traders can't tell whether a developer is involved, and developers get blamed for coins they never made.
