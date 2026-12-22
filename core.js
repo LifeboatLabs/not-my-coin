@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 7;
+  const VERSION = 8;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -423,10 +423,13 @@
         const f = b && readFeeAccount(b);
         if (!f || f.platform !== GITHUB) return { ...p, kind: 'wallet' };
         if (!/^\d+$/.test(f.userId)) return { ...p, kind: 'broken', userId: f.userId };
-        const user = await github('/user/' + f.userId);
+        const claimed = f.claimed > 0 || f.claimedUsdc > 0;
+        let user;
+        try { user = await github('/user/' + f.userId); }
+        catch (e) { return { ...p, kind: 'github', userId: f.userId, user: null, claimed, statement: undefined, says: 'unknown' }; } // GitHub is busy, but the split is still right
         if (!user) return { ...p, kind: 'gone', userId: f.userId };
         const said = await statement(user.login).catch(() => undefined);
-        return { ...p, kind: 'github', user, claimed: f.claimed > 0 || f.claimedUsdc > 0, statement: said, says: said === undefined ? 'unknown' : statementOn(said, mint) };
+        return { ...p, kind: 'github', userId: f.userId, user, claimed, statement: said, says: said === undefined ? 'unknown' : statementOn(said, mint) };
       }));
       return { kind: 'coin', mint, ...named, split: { locked: split.locked, active: split.active }, payees };
     }
@@ -436,7 +439,7 @@
       const user = await github('/users/' + encodeURIComponent(login));
       if (!user) throw new LookupError('NO_USER', `There is no GitHub account called ${login}.`);
       const said = await statement(user.login, repo);
-      return { user, repo: repo || null, paid: result.payees.some((p) => p.kind === 'github' && p.user.id === user.id), statement: said, says: statementOn(said, result.mint) };
+      return { user, repo: repo || null, paid: result.payees.some((p) => p.kind === 'github' && p.userId === user.id), statement: said, says: statementOn(said, result.mint) };
     }
 
     return { developer, coinsPaying, describe, coin, project, statement, profileBranch, probe };

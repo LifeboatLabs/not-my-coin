@@ -143,6 +143,12 @@ test('a coin: who is paid and what they’ve said', async () => {
   const p = await w.client.project(r, 'octocat', 'app');
   assert.equal(p.paid, true); assert.equal(p.says, 'not-mine');
 });
+test('a coin still shows who is paid when GitHub is busy', async () => {
+  const w = world(), me = core.feeAccount(583231);
+  w.put(me, feeData('583231', 2, 5e9)); w.status.github = 403;
+  const r = await w.client.coin(w.coin([[me, 10000]], 'Test'));
+  assert.equal(r.payees[0].userId, '583231'); assert.equal(r.payees[0].user, null); assert.equal(core.verdict(r), 'unknown');
+});
 test('claiming fees is never treated as approval', async () => {
   const w = world(), me = core.feeAccount(583231);
   w.put(me, feeData('583231', 2, 5e9));

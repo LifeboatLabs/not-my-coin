@@ -59,7 +59,7 @@
     'known': ['blank', 'Known', 'The developer knows about this coin, but didn’t make it', 'Somebody else launched it and runs it.'],
     'not-mine': ['no', 'Not mine', 'A developer says this coin is not theirs', 'If someone tells you it’s the developer’s coin, the developer disagrees.'],
     'unclear': ['blank', 'Unclear', 'The developer’s file says two different things', 'Ask them before you believe anything about this coin.'],
-    'unknown': ['blank', 'Whose?', 'Couldn’t check the developer’s file', 'GitHub didn’t answer. Try again in a minute.'],
+    'unknown': ['blank', 'Whose?', 'Couldn’t check the developer’s file', 'GitHub is busy, or this connection has used up its lookups for now. Try again in an hour.'],
     'silent': ['blank', 'No file', 'There’s no COIN.md file about this coin', 'It sends a developer money, but that doesn’t mean they made it, back it or even know about it. They may have said something in their README or on social media, which this page doesn’t read.'],
     'no-developer': ['blank', 'Nobody', 'This coin doesn’t pay a GitHub account directly', 'If it says its fees go to a developer, the blockchain doesn’t show that. Someone may be passing the money on by hand, or it may not be true.']
   };
@@ -195,7 +195,7 @@
         el('tbody', {}, r.payees.map((x) => {
           if (x.kind !== 'github') return el('tr', {}, el('td', { text: x.kind === 'wallet' ? 'A wallet, ' + short(x.address) : x.kind === 'gone' ? 'A GitHub account that no longer exists' : 'A GitHub account typed in wrong, so nobody can claim it' }), el('td', { class: 'num', text: share(x.bps) }), el('td', { text: 'Unknown who this is' }));
           const s = SAYS[x.says];
-          return el('tr', {}, el('td', {}, link('https://github.com/' + x.user.login, x.user.login), x.claimed ? ', who has claimed fees before' : ''),
+          return el('tr', {}, el('td', {}, x.user ? link('https://github.com/' + x.user.login, x.user.login) : `GitHub account number ${x.userId}`, x.claimed ? ', who has claimed fees before' : ''),
             el('td', { class: 'num', text: share(x.bps) }), el('td', { class: s.tone ? 'said-' + s.tone : '' }, x.statement ? link(x.statement.url, s.text) : s.text));
         })))),
       p(r.split.locked ? 'The creator has locked this split.' : 'The creator can still change this split, so the money could go to someone else later.', r.split.active ? '' : ' Sharing is paused at the moment.'));
