@@ -210,6 +210,7 @@
       const c = newClient();
       if (q.kind === 'dev') await lookUpDeveloper(c, q);
       else drawCoin(c, await c.coin(q.mint));
+      thanks();
       if (me === running) history.replaceState(null, '', '?q=' + encodeURIComponent(q.kind === 'coin' ? q.mint : q.login + (q.repo ? '/' + q.repo : '')));
     } catch (e) { error(e); }
     finally { button.disabled = false; $('result').focus({ preventScroll: true }); $('result').scrollIntoView({ block: 'start' }); }
@@ -229,6 +230,10 @@
     drawCoin(null, { mint: FAKE[1], name: 'Example Inu', symbol: 'EXINU', split: { locked: false, active: true }, payees: [
       { kind: 'github', user: { login: 'example-developer' }, bps: 5000, says: 'not-mine', claimed: false, statement: exampleSaid }, { kind: 'wallet', address: FAKE[0], bps: 5000 }] });
     finishExample();
+  }
+  // Asked once there's a real answer on screen, never before.
+  function thanks() {
+    $('result').append(el('p', { class: 'thanks' }, 'Was this useful? ', link('https://github.com/LifeboatLabs/not-my-coin', 'Star it on GitHub'), ' so other developers find it.'));
   }
   function finishExample() {
     $('q-error').textContent = '';
@@ -288,12 +293,26 @@
     catch (e) { getSelection().selectAllChildren($('w-out')); b.textContent = 'Selected: now press copy'; }
     setTimeout(() => { b.textContent = 'Copy the text'; }, 2500);
   });
-  $('server-form').addEventListener('submit', (e) => {
+  $('server-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const v = $('server').value.trim();
-    if (v && !/^https:\/\/[^\s]+$/.test(v)) { $('server-note').textContent = 'The address needs to start with https://'; return; }
-    try { if (v) localStorage.setItem(SERVER_KEY, v); else localStorage.removeItem(SERVER_KEY); $('server-note').textContent = v ? 'Saved. Lookups use this server now.' : 'Back to the usual server.'; }
-    catch (err) { $('server-note').textContent = 'This browser won’t let the page save settings.'; }
+    const note = $('server-note'), button = $('server-form').querySelector('button');
+    const raw = $('server').value.trim();
+    if (!raw) {
+      try { localStorage.removeItem(SERVER_KEY); } catch (err) { /* storage can be off */ }
+      note.textContent = 'Back to the usual servers.';
+      return;
+    }
+    const v = core.parseServer(raw);
+    if (!v) { note.textContent = 'That isn’t a server address. In Helius, copy the whole Mainnet address, starting with https://'; return; }
+    button.disabled = true;
+    note.textContent = 'Checking that it works.';
+    try {
+      await core.client({ rpc: v }).probe();
+      try { localStorage.setItem(SERVER_KEY, v); } catch (err) { note.textContent = 'It works, but this browser won’t let the page save it.'; return; }
+      note.textContent = 'It works, and it’s saved. Lookups use it now.';
+      if ($('q').value.trim()) lookUp($('q').value);
+    } catch (err) { note.textContent = 'Not saved, because that server didn’t work. It said: ' + (err.detail || 'no answer'); }
+    finally { button.disabled = false; }
   });
   // If this site uses its own helper, say so.
   if (window.NMC_CONFIG.helper) $('privacy').textContent = 'GitHub lookups go straight from your browser. Solana lookups pass through our helper, which doesn’t keep a record of them.';

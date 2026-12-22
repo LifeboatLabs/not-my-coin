@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 3;
+  const VERSION = 4;
   const FILE = 'COIN.md';
 
   const PROGRAM = {
@@ -180,6 +180,12 @@
     return name && symbol ? { name: name.text, symbol: symbol.text } : null;
   }
 
+  // Finds fee records that name this address in one of the ten payee places.
+  const coinSearch = (address, slot) => [PROGRAM.fees, {
+    encoding: 'base64', dataSlice: { offset: 0, length: 0 },
+    filters: [{ memcmp: { offset: 0, bytes: toBase58(Uint8Array.from(SHARING)) } }, { memcmp: { offset: 80 + 34 * slot, bytes: address } }]
+  }];
+
   // ---------- what people type ----------
   const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
   const REPO = /^[\w.-]{1,100}$/;
@@ -196,6 +202,14 @@
       if (REPO.test(name) && name !== '.' && name !== '..') return { kind: 'dev', login: owner, repo: name };
     }
     return null;
+  }
+
+  // A server address, or just a Helius key on its own.
+  function parseServer(raw) {
+    const v = String(raw || '').trim().replace(/^["']|["']$/g, '');
+    if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v)) return 'https://mainnet.helius-rpc.com/?api-key=' + v;
+    try { const u = new URL(/^[\w-]+(\.[\w-]+)+\//.test(v) ? 'https://' + v : v); return u.protocol === 'https:' && u.hostname.includes('.') ? u.href : null; }
+    catch (e) { return null; }
   }
 
   // ---------- the statement file ----------
@@ -296,6 +310,9 @@
     const bytesOf = (a) => (a && Array.isArray(a.data) ? fromBase64(a.data[0]) : null);
     const ownedByFees = (a) => !!a && a.owner === PROGRAM.fees;
 
+    // Can this server do the coin search? Asks one small, real question.
+    const probe = () => call('getProgramAccounts', coinSearch(feeAccount(1), 0));
+
     // Does this account have the profile project a statement goes in? null means no, undefined means we couldn't tell.
     async function profileBranch(login) {
       try {
@@ -368,10 +385,7 @@
     async function coinsPaying(address, onStep) {
       const at = new Map();
       for (let i = 0; i < MAX_PAYEES; i += 2) {
-        const pair = await Promise.all([i, i + 1].map((slot) => call('getProgramAccounts', [PROGRAM.fees, {
-          encoding: 'base64', dataSlice: { offset: 0, length: 0 },
-          filters: [{ memcmp: { offset: 0, bytes: toBase58(Uint8Array.from(SHARING)) } }, { memcmp: { offset: 80 + 34 * slot, bytes: address } }]
-        }])));
+        const pair = await Promise.all([i, i + 1].map((slot) => call('getProgramAccounts', coinSearch(address, slot))));
         pair.flat().forEach((r) => at.set(r.pubkey, true));
         if (onStep) onStep((i + 2) / MAX_PAYEES);
       }
@@ -417,7 +431,7 @@
       return { user, repo: repo || null, paid: result.payees.some((p) => p.kind === 'github' && p.user.id === user.id), statement: said, says: statementOn(said, result.mint) };
     }
 
-    return { developer, coinsPaying, coin, project, statement, profileBranch };
+    return { developer, coinsPaying, coin, project, statement, profileBranch, probe };
   }
 
   // One answer for the whole coin. It only ever repeats what developers have said.
@@ -432,7 +446,7 @@
   }
 
   return {
-    VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, isAddress,
+    VERSION, FILE, PROGRAM, USDC, LIST_LIMIT, LookupError, client, verdict, parseQuery, parseServer, isAddress,
     readStatement, writeStatement, statementOn, readSplit, readFeeAccount, readMetadataName,
     feeAccount, splitAccount, tokenAccount, metadataAccount, sha256, toBase58, fromBase58, onCurve
   };

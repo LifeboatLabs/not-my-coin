@@ -184,21 +184,35 @@ test('a server problem is explained without giving away the address', async () =
   const c = core.client({ rpc: 'https://solana.test/secret?api-key=SECRET', fetch: async () => ({ status: 401, ok: false }) });
   await assert.rejects(c.coin(addr()), (e) => e.detail === 'solana.test: not allowed (401)');
 });
+test('a server address, or just a Helius key', () => {
+  const key = '01234567-89ab-cdef-0123-456789abcdef', full = 'https://mainnet.helius-rpc.com/?api-key=' + key;
+  for (const x of [key, full, ` ${full} `, `"${full}"`, `mainnet.helius-rpc.com/?api-key=${key}`]) assert.equal(core.parseServer(x), full, x);
+  for (const x of ['', 'hello', 'http://a.com', 'javascript:alert(1)', 'https://localhost', 'mainnet']) assert.equal(core.parseServer(x), null, x);
+});
 test('the helper only passes on this site’s questions', async () => {
-  const { allowed, default: worker } = await import('../worker/worker.js');
-  const head = core.toBase58(Uint8Array.from([216, 74, 9, 0, 56, 140, 93, 75]));
-  assert.ok(read('worker/worker.js').includes(`'${head}'`));
+  const { default: worker } = await import('../worker/worker.js');
+  const site = 'https://lifeboatlabs.github.io', real = globalThis.fetch;
+  let ip = 0;
+  const ask = (body, origin = site, who = 'ip' + ip++, env = { RPC_URL: 'https://key.test/SECRET' }) => worker.fetch(new Request('https://w.test', { method: 'POST', headers: { origin, 'cf-connecting-ip': who }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env, {});
   const w = world(), me = core.feeAccount(583231), seen = [];
   w.put(me, feeData('583231')); const mint = w.coin([[me, 10000]], 'Test');
   const spy = core.client({ rpc: 'https://solana.test', fetch: (u, o) => { if (u === 'https://solana.test') seen.push(JSON.parse(o.body)); return w.fetch(u, o); } });
-  await spy.coinsPaying((await spy.developer('octocat')).address); await spy.coin(mint);
-  assert.ok(seen.length > 10); for (const q of seen) assert.ok(allowed(q, head), q.method);
-  const wide = JSON.parse(JSON.stringify(seen.find((q) => q.method === 'getProgramAccounts')));
-  wide.params[1].filters.pop(); assert.ok(!allowed(wide, head));
-  assert.ok(!allowed({ jsonrpc: '2.0', method: 'sendTransaction', params: ['x'] }, head));
-  const ask = (origin, body) => worker.fetch(new Request('https://w.test', { method: 'POST', headers: { origin }, body }), { RPC_URL: 'https://unused.test' }, {});
-  assert.equal((await ask('https://evil.example', JSON.stringify(seen[0]))).status, 403);
-  assert.equal((await ask('https://lifeboatlabs.github.io', 'not json')).status, 403);
+  await spy.coinsPaying((await spy.developer('octocat')).address); await spy.coin(mint); await spy.probe();
+  globalThis.fetch = async (u) => { assert.equal(u, 'https://key.test/SECRET'); return new Response('{"result":1}'); };
+  try {
+    assert.ok(seen.length > 10);
+    for (const q of seen) assert.equal((await ask(q)).status, 200, q.method);
+    const wide = JSON.parse(JSON.stringify(seen.find((q) => q.method === 'getProgramAccounts'))); wide.params[1].filters.pop();
+    assert.equal((await ask(wide)).status, 403);
+    assert.equal((await ask({ jsonrpc: '2.0', method: 'sendTransaction', params: ['x'] })).status, 403);
+    assert.equal((await ask(seen[0], 'https://evil.example')).status, 403);
+    assert.equal((await ask('not json')).status, 403);
+    assert.equal((await ask(seen[0], site, 'x', {})).status, 500);
+    let last; for (let i = 0; i < 151; i++) last = await ask(seen[0], site, 'greedy');
+    assert.equal(last.status, 429);
+    globalThis.fetch = async () => { throw new Error('key.test/SECRET down'); };
+    assert.ok(!(await (await ask(seen[0])).text()).includes('SECRET'));
+  } finally { globalThis.fetch = real; }
 });
 test('the page can’t ask for a wallet, and versions match', () => {
   const all = read('index.html') + read('app.js') + read('core.js');

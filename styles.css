@@ -69,6 +69,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .addr { font-size: .95rem; color: var(--muted); overflow-wrap: anywhere; }
 .said-no { color: var(--no); font-weight: 700; } .said-yes { color: var(--yes); font-weight: 700; }
 .progress { height: 12px; border: 3px solid var(--ink); max-width: 24rem; } .progress div { height: 100%; background: var(--sign); width: 0; }
+.thanks { border-top: 3px solid var(--ink); padding-top: 1rem; margin-top: 2rem; max-width: none; }
 .hint { color: var(--muted); font-size: 1rem; }
 
 .block { padding-block: 3.5rem; scroll-margin-top: 1rem; }
